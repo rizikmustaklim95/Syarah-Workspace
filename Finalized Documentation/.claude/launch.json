@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "metrics-tree",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/mac/Documents/Syarah Workspace/Finalized Documentation", "-p", "8765", "--no-clipboard"],
+      "port": 8765
+    }
+  ]
+}

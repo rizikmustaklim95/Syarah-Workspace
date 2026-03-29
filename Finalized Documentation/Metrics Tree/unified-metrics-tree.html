@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syarah Unified Metrics Tree</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  :root {
+    --bg:#0c0e14;--bg2:#161922;--bg3:#1e2130;--border:#2a2d3e;
+    --txt:#e2e4ed;--txt2:#9093a3;--txt3:#5f6275;
+    --gold:#f0b429;--blue:#5b8def;--green:#36d399;--purple:#a78bfa;
+    --indigo:#818cf8;--cyan:#22d3ee;--teal:#2dd4bf;--amber:#fbbf24;
+    --orange:#fb923c;--red:#f87171;--pink:#f472b6;--lime:#a3e635;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--txt);overflow-x:auto;}
+
+  #header{text-align:center;padding:32px 20px 20px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(240,180,41,0.05) 0%,transparent 100%);}
+  #header h1{font-size:1.5rem;font-weight:800;}
+  #header h1 span{color:var(--gold);}
+  #header .sub{font-size:0.82rem;color:var(--txt2);margin-top:5px;}
+  .fbox{margin:14px auto 0;max-width:750px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 16px;text-align:left;font-family:'SF Mono','Fira Code',monospace;font-size:0.76rem;line-height:1.7;color:var(--gold);}
+  .fbox .op{color:var(--txt3);} .fbox .g{color:var(--red);font-size:0.7rem;}
+
+  #legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:12px 20px;font-size:0.66rem;color:var(--txt2);}
+  #legend .li{display:flex;align-items:center;gap:4px;}
+  #legend .dot{width:7px;height:7px;border-radius:50%;}
+
+  #tree-wrap{overflow-x:auto;padding:20px 20px 12px;position:relative;}
+  #tree-canvas{position:relative;margin:0 auto;}
+  #tree-canvas svg{position:absolute;top:0;left:0;pointer-events:none;z-index:0;}
+
+  .nd{
+    position:absolute;border-radius:8px;text-align:center;
+    border:1.5px solid var(--border);background:var(--bg3);
+    padding:8px 10px;z-index:1;cursor:pointer;
+    transition:transform 0.15s,box-shadow 0.15s,opacity 0.2s;
+    user-select:none;
+  }
+  .nd:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,0.35);}
+  .nd .nm{font-weight:600;font-size:0.7rem;line-height:1.2;margin-bottom:1px;}
+  .nd .vl{font-size:0.6rem;color:var(--txt2);}
+  .nd .tm{font-size:0.52rem;color:var(--txt3);text-transform:uppercase;letter-spacing:0.3px;margin-top:2px;}
+  .nd .gd{font-size:0.5rem;color:var(--red);font-style:italic;margin-top:1px;}
+  .nd .toggle{
+    position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);
+    width:18px;height:18px;border-radius:50%;background:var(--bg2);
+    border:1.5px solid var(--border);display:flex;align-items:center;
+    justify-content:center;font-size:10px;color:var(--txt2);z-index:3;
+    cursor:pointer;transition:background 0.15s;
+  }
+  .nd .toggle:hover{background:var(--bg3);}
+  .nd.collapsed .toggle::after{content:'+'}
+  .nd:not(.collapsed) .toggle::after{content:'\2212'}
+
+  .nd.ns{
+    background:linear-gradient(135deg,#2a1f00,#1a1500);
+    border-color:var(--gold);border-width:2px;
+    box-shadow:0 0 35px rgba(240,180,41,0.12);
+  }
+  .nd.ns .nm{font-size:0.95rem;font-weight:800;color:var(--gold);}
+  .nd.ns .vl{color:rgba(240,180,41,0.7);font-size:0.72rem;}
+
+  .nd.guard{border:1.5px dashed var(--red);background:rgba(248,113,113,0.04);}
+  .nd.guard .nm{color:var(--red);}
+
+  .nd.l1-node{padding:10px 12px;}
+  .nd.l1-node .nm{font-size:0.76rem;}
+
+  /* Level labels */
+  .lvl-lbl{
+    position:absolute;z-index:2;font-size:0.55rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:1.2px;color:var(--txt3);
+    background:var(--bg);padding:1px 8px;border-radius:3px;
+  }
+
+  #bottom-section{max-width:1100px;margin:0 auto;padding:0 20px;}
+  .guardrail-panel{margin-bottom:16px;}
+  .gp-header{font-size:0.72rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .gp-note{font-weight:400;font-size:0.62rem;color:var(--txt3);text-transform:none;letter-spacing:0;font-style:italic;}
+  .gp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .gp-card{background:var(--bg2);border:1.5px dashed var(--red);border-radius:8px;padding:12px 14px;}
+  .gp-title{font-weight:700;font-size:0.72rem;color:var(--red);margin-bottom:4px;}
+  .gp-formula{font-family:'SF Mono',monospace;font-size:0.66rem;color:var(--gold);margin-bottom:8px;}
+  .gp-drivers{display:flex;flex-direction:column;gap:4px;}
+  .gp-driver{font-size:0.6rem;color:var(--txt2);display:flex;align-items:center;gap:5px;}
+  .gp-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .gp-tm{font-size:0.52rem;color:var(--txt3);text-transform:uppercase;margin-left:auto;}
+  .ops-bar{background:var(--bg2);border:1px solid var(--lime);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .ops-bar .lbl{font-weight:700;font-size:0.7rem;color:var(--lime);white-space:nowrap;}
+  .ops-bar .desc{font-size:0.68rem;color:var(--txt2);line-height:1.4;}
+  .ops-bar .met{font-size:0.62rem;color:var(--txt3);font-family:'SF Mono',monospace;margin-top:3px;}
+  .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+  .bcard{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
+  .bcard .bt{font-size:0.62rem;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px;}
+  .bcard .bf{font-family:'SF Mono',monospace;font-size:0.64rem;color:var(--gold);line-height:1.4;}
+  .bcard .bf .tag{font-size:0.55rem;color:var(--txt3);font-family:'Inter',sans-serif;}
+  #footer{text-align:center;padding:24px 20px;color:var(--txt3);font-size:0.6rem;border-top:1px solid var(--border);}
+  .hint{text-align:center;font-size:0.68rem;color:var(--txt3);padding:4px 0 8px;font-style:italic;}
+  @media(max-width:900px){.bgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Syarah <span>Unified Metrics Tree</span></h1>
+  <div class="sub">Click any node with a <strong>+</strong> button to expand its input metrics. Every line shows a parent-child relationship.</div>
+  <div class="fbox">
+    Monthly Retained 5&#9733; Orders <span class="op">=</span> Total Orders <span class="op">&times;</span> Retention Rate <span class="op">&times;</span> 5&#9733; Rating Rate<br>
+    <span class="op">where</span> Retention <span class="op">=</span> 1 &minus; Return Rate <span class="op">&nbsp;|&nbsp;</span> 5&#9733; Rate <span class="op">=</span> f(Vehicle Match, Delivery, Sales Exp., Support)<br>
+    <span class="g">Guardrails: Revenue = Retained Orders &times; ASP &nbsp;|&nbsp; GP = Revenue &minus; COGS</span>
+  </div>
+</div>
+
+<div id="legend">
+  <div class="li"><div class="dot" style="background:var(--gold)"></div>North Star</div>
+  <div class="li"><div class="dot" style="background:var(--blue)"></div>Shopping</div>
+  <div class="li"><div class="dot" style="background:var(--green)"></div>Marketing/SEO</div>
+  <div class="li"><div class="dot" style="background:var(--purple)"></div>Sales</div>
+  <div class="li"><div class="dot" style="background:var(--indigo)"></div>Financing</div>
+  <div class="li"><div class="dot" style="background:var(--cyan)"></div>Content</div>
+  <div class="li"><div class="dot" style="background:var(--teal)"></div>Purchasing</div>
+  <div class="li"><div class="dot" style="background:var(--amber)"></div>Warehouse</div>
+  <div class="li"><div class="dot" style="background:var(--orange)"></div>Workshop</div>
+  <div class="li"><div class="dot" style="background:var(--red)"></div>Logistics/Returns</div>
+  <div class="li"><div class="dot" style="background:var(--lime)"></div>Operations</div>
+  <div class="li"><div class="dot" style="background:var(--pink)"></div>CS</div>
+  <div class="li"><div class="dot" style="border:1.5px solid var(--red);border-radius:2px;width:7px;height:7px;background:transparent"></div>Guardrail</div>
+</div>
+
+<div class="hint">Click nodes to expand / collapse branches. Scroll horizontally to see the full tree.</div>
+
+<div id="tree-wrap">
+  <div id="tree-canvas"></div>
+</div>
+
+<div id="bottom-section">
+  <div class="guardrail-panel">
+    <div class="gp-header">Business Outcome Guardrails <span class="gp-note">(outcomes of the North Star, not inputs)</span></div>
+    <div class="gp-grid">
+      <div class="gp-card">
+        <div class="gp-title">Revenue</div>
+        <div class="gp-formula">= Retained Orders &times; Avg Selling Price</div>
+        <div class="gp-drivers">
+          <div class="gp-driver"><span class="gp-dot" style="background:var(--teal)"></span>ASP &larr; Inventory Mix &amp; Pricing <span class="gp-tm">Purchasing</span></div>
+          <div class="gp-driver"><span class="gp-dot" style="background:var(--teal)"></span>Days on Lot (aging) <span class="gp-tm">Purchasing</span></div>
+        </div>
+      </div>
+      <div class="gp-card">
+        <div class="gp-title">Gross Profit</div>
+        <div class="gp-formula">= Revenue &minus; COGS</div>
+        <div class="gp-drivers">
+          <div class="gp-driver"><span class="gp-dot" style="background:var(--teal)"></span>Purchase Cost <span class="gp-tm">Purchasing</span></div>
+          <div class="gp-driver"><span class="gp-dot" style="background:var(--orange)"></span>Maintenance Cost <span class="gp-tm">Workshop</span></div>
+          <div class="gp-driver"><span class="gp-dot" style="background:var(--red)"></span>Logistics Cost <span class="gp-tm">Logistics</span></div>
+          <div class="gp-driver"><span class="gp-dot" style="background:var(--txt3)"></span>Invoice Accuracy &ge;99% <span class="gp-tm">Accounting</span></div>
+        </div>
+      </div>
+      <div class="gp-card">
+        <div class="gp-title">Causal Direction</div>
+        <div class="gp-formula" style="color:var(--txt2);font-size:0.64rem;line-height:1.6;">
+          More Retained 5&#9733; Orders<br>
+          &nbsp;&nbsp;&darr; drives<br>
+          Higher Revenue &amp; GP<br>
+          <span style="color:var(--red);font-size:0.58rem;">NOT the other way around</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ops-bar">
+    <div class="lbl">Operations<br>(Cross-Cutting)</div>
+    <div>
+      <div class="desc"><strong>Focus: Weekly E2E SLA Adherence</strong> &nbsp;|&nbsp; Guardrail: Process Failure Rate<br>Orchestrates handoffs across all teams. Owns auto-assignment, SLA config, Moaqib/Tanazul, escalations.</div>
+      <div class="met">Cycle Time = Sales + Finance + Logistics + Inter-Stage Delays</div>
+    </div>
+  </div>
+  <div class="bgrid">
+    <div class="bcard"><div class="bt">Time-to-Live (Supply)</div><div class="bf">= Purchasing + WH + Workshop + Content<br><span class="tag">Target &le;7 days</span></div></div>
+    <div class="bcard"><div class="bt">Time-to-Delivery</div><div class="bf">= Sales + Finance + Logistics<br><span class="tag">&le;5d cash, &le;8d finance</span></div></div>
+    <div class="bcard"><div class="bt">Traffic &rarr; Order</div><div class="bf">= (Organic+Paid) &times; CRs<br><span class="tag">SEO+Marketing &rarr; Shopping</span></div></div>
+    <div class="bcard"><div class="bt">Order Completion</div><div class="bf">= 1 &minus; (Cancel+Drop+Return)<br><span class="tag">Sales+Finance+Returns</span></div></div>
+    <div class="bcard"><div class="bt">GP Decomposition</div><div class="bf">= Rev &minus; (Purch+Maint+Log+OH)<br><span class="tag">Purchasing+Workshop+Log+Ops</span></div></div>
+    <div class="bcard"><div class="bt">C2B Supply</div><div class="bf">= 134K &times; Inspect &times; Offer &times; Accept<br><span class="tag">Content+Purchasing</span></div></div>
+  </div>
+</div>
+
+<div id="footer">Syarah Metrics Tree &bull; North Star: Monthly Retained 5&#9733; Orders &bull; Guardrails: Revenue &amp; GP &bull; March 2026</div>
+
+<script>
+// ====== DATA ======
+const DATA = {
+  id:'ns', nm:'Monthly Retained 5\u2605 Orders', vl:'North Star', cls:'ns', open:true,
+  ch: [
+    { id:'l1-orders', nm:'Monthly Total Orders', vl:'~14.8K/mo', tm:'Shopping', gd:'Guard: Qualified Lead Rate', c:'var(--blue)', cls:'l1-node', open:true,
+      ch: [
+        { id:'l2-traffic', nm:'Qualified Traffic', vl:'Paid + Organic', tm:'Marketing + SEO', c:'var(--green)', open:false,
+          ch: [
+            { id:'l3-paid', nm:'Monthly Qualified Sessions', vl:'\u22651 browse event', tm:'Marketing', gd:'Guard: CAC', c:'var(--green)' },
+            { id:'l3-organic', nm:'Monthly Organic Sessions', vl:'Free high-intent', tm:'SEO', gd:'Guard: Bounce Rate', c:'var(--green)' },
+          ]
+        },
+        { id:'l2-funnel', nm:'Shopping Funnel CR', vl:'Session \u2192 Order', tm:'Shopping', c:'var(--blue)', open:false,
+          ch: [
+            { id:'l3-vcr', nm:'View \u2192 Checkout CR', vl:'3.3% current', tm:'Shopping', c:'var(--blue)' },
+            { id:'l3-ccr', nm:'Checkout \u2192 Order CR', vl:'By payment type', tm:'Shopping', c:'var(--blue)' },
+            { id:'l3-search', nm:'Search Relevance', vl:'Unbxd quality', tm:'Shopping', c:'var(--blue)' },
+          ]
+        },
+        { id:'l2-inv', nm:'Inventory Volume', vl:'Cars to browse', tm:'Purchasing + Content', c:'var(--teal)', open:false,
+          ch: [
+            { id:'l3-src', nm:'Monthly Sourced at GP', vl:'~1.6K/mo', tm:'Purchasing', gd:'Guard: 90d Sell-Through', c:'var(--teal)' },
+            { id:'l3-post', nm:'Monthly Vehicles Posted', vl:'\u226595% accuracy', tm:'Content', gd:'Guard: Content Returns', c:'var(--cyan)' },
+            { id:'l3-c2b', nm:'C2B Funnel', vl:'134K starts', tm:'Purchasing+Content', c:'var(--teal)' },
+          ]
+        },
+        { id:'l2-fin', nm:'Finance Smoothness', vl:'Stalled \u2192 cancelled', tm:'Financing', c:'var(--indigo)', open:false,
+          ch: [
+            { id:'l3-fcr', nm:'Monthly Finance Completion', vl:'Apps \u2192 approved', tm:'Financing', gd:'Guard: Default Rate', c:'var(--indigo)' },
+            { id:'l3-ftime', nm:'App \u2192 Decision Time', vl:'\u22643 days', tm:'Financing', c:'var(--indigo)' },
+          ]
+        },
+        { id:'l2-sexp', nm:'Sales Experience', vl:'First human touch', tm:'Sales (New+Used)', c:'var(--purple)', open:false,
+          ch: [
+            { id:'l3-scr', nm:'Monthly Sales Conv Rate', vl:'Assigned \u2192 handoff', tm:'Sales', gd:'Guard: CSAT', c:'var(--purple)' },
+            { id:'l3-stime', nm:'Order \u2192 Contact Time', vl:'\u226415 min', tm:'Sales', c:'var(--purple)' },
+          ]
+        },
+      ]
+    },
+    { id:'l1-ret', nm:'Post-Trial Retention Rate', vl:'% kept past 10 days', tm:'1 \u2212 Return Rate', c:'var(--gold)', cls:'l1-node', open:true,
+      ch: [
+        { id:'l2-match', nm:'Vehicle-to-Listing Match', vl:'Reality vs listing', tm:'Content + Workshop', c:'var(--cyan)', open:false,
+          ch: [
+            { id:'l3-insp', nm:'Inspection Accuracy', vl:'\u226595%', tm:'Content', c:'var(--cyan)' },
+            { id:'l3-prepq', nm:'Prep Quality Score', vl:'\u226595% pass', tm:'Workshop', gd:'Guard: Rework \u22645%', c:'var(--orange)' },
+          ]
+        },
+        { id:'l2-rr', nm:'Monthly Return Rate', vl:'\u22645% (lower=better)', tm:'Returns & Warranty', gd:'Guard: Post-Return CSAT', c:'var(--red)' },
+      ]
+    },
+    { id:'l1-star', nm:'5\u2605 Rating Rate', vl:'% retained rated 5\u2605', tm:'Experience Quality', c:'var(--gold)', cls:'l1-node', open:true,
+      ch: [
+        { id:'l2-dexp', nm:'Delivery Experience', vl:'Speed + as promised', tm:'Logistics+Warehouse+Workshop', c:'var(--red)', open:false,
+          ch: [
+            { id:'l3-wh', nm:'Wkly Avg Check-in Hours', vl:'Arrival \u2192 ready', tm:'Warehouse', gd:'Guard: Stock Accuracy', c:'var(--amber)' },
+            { id:'l3-ws', nm:'Wkly Avg Turnaround Days', vl:'\u22642 days', tm:'Workshop', c:'var(--orange)' },
+            { id:'l3-tr', nm:'Wkly Avg Transit Days', vl:'Dispatch \u2192 door', tm:'Logistics', gd:'Guard: Damage \u22641%', c:'var(--red)' },
+            { id:'l3-ontime', nm:'On-Time Delivery Rate', vl:'\u226590%', tm:'Logistics', c:'var(--red)' },
+          ]
+        },
+        { id:'l2-sup', nm:'Post-Delivery Support', vl:'Safety net', tm:'Customer Service', c:'var(--pink)', open:false,
+          ch: [
+            { id:'l3-fcr2', nm:'Monthly FCR Rate', vl:'\u226570%', tm:'CS', gd:'Guard: Handle Time', c:'var(--pink)' },
+            { id:'l3-save', nm:'Order Save Rate', vl:'Saved cancellations', tm:'CS', c:'var(--pink)' },
+          ]
+        },
+        { id:'l2-cond', nm:'Vehicle Condition', vl:'Prep + transit care', tm:'Workshop+Logistics', c:'var(--orange)' },
+      ]
+    },
+  ]
+};
+
+// ====== ENGINE ======
+const NW=140, NH=62, NH_GD=72, NS_W=220, NS_H=66, HGAP=12, VGAP=52, PAD=30;
+
+function nodeSize(n){
+  if(n.cls&&n.cls.includes('ns')) return{w:NS_W,h:NS_H};
+  return{w:NW,h:n.gd?NH_GD:NH};
+}
+
+function isOpen(n){ return n.open===true && n.ch && n.ch.length>0; }
+function hasChildren(n){ return n.ch && n.ch.length>0; }
+
+function computeW(n){
+  const s=nodeSize(n); n._w=s.w; n._h=s.h;
+  if(!isOpen(n)){ n._sw=n._w; return; }
+  n.ch.forEach(computeW);
+  const cw=n.ch.reduce((s,c)=>s+c._sw,0)+(n.ch.length-1)*HGAP;
+  n._sw=Math.max(n._w,cw);
+}
+
+function layout(n,x,y){
+  n._x=x+(n._sw-n._w)/2; n._y=y;
+  if(!isOpen(n)) return;
+  const cw=n.ch.reduce((s,c)=>s+c._sw,0)+(n.ch.length-1)*HGAP;
+  let cx=x+(n._sw-cw)/2;
+  n.ch.forEach(c=>{ layout(c,cx,y+n._h+VGAP); cx+=c._sw+HGAP; });
+}
+
+function bounds(n){
+  let mx=n._x+n._w, my=n._y+n._h;
+  if(isOpen(n)) n.ch.forEach(c=>{ const b=bounds(c); mx=Math.max(mx,b.mx); my=Math.max(my,b.my); });
+  return{mx,my};
+}
+
+function render(){
+  computeW(DATA); layout(DATA,PAD,PAD);
+  const b=bounds(DATA);
+  const W=b.mx+PAD, H=b.my+PAD;
+  const can=document.getElementById('tree-canvas');
+  can.innerHTML='';
+  can.style.width=W+'px'; can.style.height=H+'px'; can.style.minWidth=W+'px';
+
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width',W); svg.setAttribute('height',H);
+  can.appendChild(svg);
+
+  drawLines(DATA,svg);
+  drawNodes(DATA,can);
+}
+
+function drawLines(n,svg){
+  if(!isOpen(n)) return;
+  const px=n._x+n._w/2, py=n._y+n._h;
+  n.ch.forEach(ch=>{
+    const cx=ch._x+ch._w/2, cy=ch._y;
+    const my=py+(VGAP*0.45);
+    const col=ch.c||'var(--border)';
+
+    // Elbow path: down from parent, horizontal, down to child
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${px},${py} L${px},${my} L${cx},${my} L${cx},${cy}`);
+    p.setAttribute('fill','none'); p.setAttribute('stroke',col);
+    p.setAttribute('stroke-width','1.5'); p.setAttribute('stroke-opacity','0.55');
+    svg.appendChild(p);
+
+    // Entry dot on child
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',cx); dot.setAttribute('cy',cy);
+    dot.setAttribute('r','2.5'); dot.setAttribute('fill',col); dot.setAttribute('opacity','0.7');
+    svg.appendChild(dot);
+
+    drawLines(ch,svg);
+  });
+}
+
+function drawNodes(n,can){
+  const div=document.createElement('div');
+  div.className='nd'+(n.cls?' '+n.cls:'');
+  div.style.left=n._x+'px'; div.style.top=n._y+'px'; div.style.width=n._w+'px';
+  if(n.c&&!n.cls?.includes('guard')&&!n.cls?.includes('ns')) div.style.borderColor=n.c;
+
+  const nameColor=n.c&&!n.cls?.includes('ns')?`style="color:${n.c}"`:'';
+  let h=`<div class="nm" ${nameColor}>${esc(n.nm)}</div>`;
+  if(n.vl) h+=`<div class="vl">${esc(n.vl)}</div>`;
+  if(n.tm) h+=`<div class="tm">${esc(n.tm)}</div>`;
+  if(n.gd) h+=`<div class="gd">${esc(n.gd)}</div>`;
+
+  if(hasChildren(n)){
+    h+=`<div class="toggle"></div>`;
+    if(!isOpen(n)) div.classList.add('collapsed');
+  }
+  div.innerHTML=h;
+
+  if(hasChildren(n)){
+    div.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      n.open=!n.open;
+      render();
+    });
+  }
+
+  can.appendChild(div);
+  if(isOpen(n)) n.ch.forEach(c=>drawNodes(c,can));
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+render();
+</script>
+</body>
+</html>
