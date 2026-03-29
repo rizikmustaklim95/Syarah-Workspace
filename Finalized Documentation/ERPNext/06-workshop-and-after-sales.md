@@ -92,9 +92,9 @@ graph LR
 
 | Metric | Business Value |
 |--------|---------------|
-| **In-progress requests** | Active parts requests (~86) |
-| **In-progress purchases** | Parts being procured (~73) |
-| **Work orders consuming parts** | Cars currently needing parts (~960) |
+| **In-progress requests** | Active parts requests being processed |
+| **In-progress purchases** | Parts being procured from suppliers |
+| **Work orders consuming parts** | Cars currently needing parts |
 | **Parts received** | Recently arrived parts |
 | **Stock levels** | Current inventory of spare parts |
 
@@ -128,14 +128,13 @@ graph TD
 | **Warranty status** | Active or Expired |
 | **Expiry date** | When the warranty period ends |
 
-### Warranty Metrics (Reference)
+### Warranty Status Breakdown
 
-| Status | Volume |
-|--------|--------|
-| Total claims | ~674 |
-| New / unprocessed | ~642 |
-| In review | ~11 |
-| Pending payment | ~16 |
+| Status | Description |
+|--------|-------------|
+| **New / unprocessed** | Claims submitted, awaiting initial review |
+| **In review** | Under evaluation for warranty coverage |
+| **Pending payment** | Approved, awaiting payment processing |
 
 ---
 
@@ -182,16 +181,16 @@ graph TD
 | **Workshop repair** | Issue fixed → car returned to customer → potential cash compensation |
 | **Cash compensation** | Customer keeps car + receives compensation for issue |
 
-### Return Metrics (Reference)
+### Return Status Stages
 
-| Stage | Volume |
-|-------|--------|
-| New requests | ~252 |
-| Waiting drop off | ~73 |
-| In inspection | ~58 |
-| Ownership transfer | ~67 |
-| Refunding | ~29 |
-| Referred to workshop | ~10 |
+| Stage | Description |
+|-------|-------------|
+| **New requests** | Customer has submitted return request |
+| **Waiting drop off** | Awaiting car delivery to Syarah |
+| **In inspection** | Car being inspected for condition |
+| **Ownership transfer** | Legal ownership being reversed |
+| **Refunding** | Payment refund in process |
+| **Referred to workshop** | Issue repairable, sent for fixing |
 
 ---
 

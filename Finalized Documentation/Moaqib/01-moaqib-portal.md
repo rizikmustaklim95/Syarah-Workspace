@@ -2,7 +2,7 @@
 
 > **Audience**: Stakeholders, Product Managers, Business Teams
 > **Last Verified**: March 2026 (code-verified via Syarah MCP — 3 controllers, 9 models, 18 actions)
-> **Team**: CP Team
+> **Team**: LO Team
 
 ---
 

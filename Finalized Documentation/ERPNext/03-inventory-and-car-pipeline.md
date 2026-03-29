@@ -39,7 +39,7 @@ Operations managers have a real-time dashboard to monitor pipeline health:
 |--------|-------------|---------------|
 | **Cars at each stage** | Count of cars pending at each pipeline step | Identifies bottlenecks (e.g., 177 cars stuck at polish) |
 | **SLA compliance** | Whether each stage completes within target time | Flags when processing is too slow |
-| **Days from Purchase to Post** | Average time from buying to publishing | Key operational KPI (~15 days average) |
+| **Days from Purchase to Post** | Average time from buying to publishing | Key operational KPI |
 | **Publishing volume** | Daily/monthly cars published | Measures team throughput |
 
 ### Bottleneck Identification

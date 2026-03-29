@@ -143,20 +143,7 @@ All communication between ERPNext and external platforms goes through the **Sing
 
 ---
 
-## Key Platform Metrics (Reference)
 
-| Entity | Volume |
-|--------|--------|
-| Car items in system | ~29,700 |
-| Sales orders | ~4,900 |
-| Customer contacts | ~95,300 |
-| Inspection appointments | ~14,100 |
-| Purchase requisitions | ~16 active |
-| Warranty claims | ~674 |
-| Return requests | ~500+ |
-| Spare parts work orders | ~960 |
-
----
 
 ## ERPNext Custom Extensions
 
@@ -164,7 +151,7 @@ ERPNext is extended with three custom applications built specifically for Syarah
 
 | Custom App | Business Purpose |
 |-----------|-----------------|
-| **Syarah Connector** | Core business logic — sourcing, inspections, shipping, workshop, integrations (~280 custom record types) |
+| **Syarah Connector** | Core business logic — sourcing, inspections, shipping, workshop, integrations (custom record types) |
 | **Syarah Sales** | Sales workflow — custom sales views, warranty management, document handling (22 custom record types) |
 | **Syarah Sourcing** | Sourcing CRM — dedicated pipeline for car procurement leads and deals |
 
