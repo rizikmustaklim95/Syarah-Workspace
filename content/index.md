@@ -22,4 +22,5 @@ Welcome to the Syarah platform documentation. Select a section from the sidebar 
 |---------|------|
 | [MCP Server Architecture](Technical Documentation/mcp-server-architecture.md) | by Amin, 2026-04-05 |
 | [Photography & Inspection Lifecycle](Technical Documentation/photography-inspection-lifecycle.md) | by Amin, 2026-04-05 |
+| [aws keys rotations](Technical Documentation/AWS/aws-keys-rotations.md) | by Amin, 2026-04-05 |
 
