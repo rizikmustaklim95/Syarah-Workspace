@@ -18,4 +18,7 @@ Welcome to the Syarah platform documentation. Select a section from the sidebar 
 
 ## Technical Documentation
 
-_Coming soon_
+| Document | Info |
+|---------|------|
+| [MCP Server Architecture](Technical Documentation/mcp-server-architecture.md) | by Amin, 2026-04-05 |
+
