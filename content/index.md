@@ -21,4 +21,5 @@ Welcome to the Syarah platform documentation. Select a section from the sidebar 
 | Document | Info |
 |---------|------|
 | [MCP Server Architecture](Technical Documentation/mcp-server-architecture.md) | by Amin, 2026-04-05 |
+| [Photography & Inspection Lifecycle](Technical Documentation/photography-inspection-lifecycle.md) | by Amin, 2026-04-05 |
 
