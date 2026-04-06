@@ -2,6 +2,9 @@
 
 Welcome to the Syarah platform documentation. Select a section from the sidebar to get started.
 
+!!! tip "New here?"
+    Read the **[How to Contribute](how-to-contribute.md)** guide to learn how to write and improve articles.
+
 ## Business Documentation
 
 | Product | Description |
@@ -22,5 +25,4 @@ Welcome to the Syarah platform documentation. Select a section from the sidebar 
 |---------|------|
 | [MCP Server Architecture](Technical Documentation/mcp-server-architecture.md) | by Amin, 2026-04-05 |
 | [Photography & Inspection Lifecycle](Technical Documentation/photography-inspection-lifecycle.md) | by Amin, 2026-04-05 |
-| [aws keys rotations](Technical Documentation/AWS/aws-keys-rotations.md) | by Amin, 2026-04-05 |
-
+| [AWS Keys Rotations](Technical Documentation/AWS/aws-keys-rotations.md) | by Amin, 2026-04-05 |
