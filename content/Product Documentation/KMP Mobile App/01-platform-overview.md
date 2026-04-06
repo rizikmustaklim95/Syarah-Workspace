@@ -81,4 +81,4 @@ Language switching re-renders the entire app instantly with correct layout direc
 | **Dhamen warranty** | ✅ Upsell | ❌ Not built |
 | **Return requests** | ✅ Native | ❌ Not built |
 
-> **Parent**: [← Finalized Documentation](../)
+> **Parent**: [← Product Documentation](../)

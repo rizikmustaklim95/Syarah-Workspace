@@ -1,6 +1,6 @@
 # Syarah Teams by Department
 
-> **Source**: Finalized Documentation (78 docs, 9 product areas)
+> **Source**: Product Documentation (78 docs, 9 product areas)
 > **Date**: March 28, 2026
 
 ---
@@ -12,8 +12,8 @@
 | Product Manager | Platforms | Engineering Squad | Works With |
 |----------------|-----------|------------------|------------|
 | **Shopping Experience PM (×2)** | Syarah.com, KMP Mobile App, Mazad | SE Team | Marketing, SEO, Operations (Mazad) |
+| **Shopping Experience PM** (also CP) | Ta7akum (Content), Syarah Ops, ERPNext (Content) | CP Team | Photographers, Content Team |
 | **LO PM** | Ta7akum (Leads & Orders) | LO Team | Sales (New Cars, Used Cars), Financing, Customer Service, Returns & Warranty |
-| **CP PM** | Ta7akum, Syarah Ops, ERPNext | CP Team | Photographers, Content Team |
 | **Individual Sourcing PM** | ERPNext | ERP | Purchasing Team |
 | **Operations PM** | ERPNext | ERP | Warehouse, Workshop, Logistics, Returns & Warranty, Accounting, etc. |
 
@@ -33,8 +33,8 @@
 
 | Team | Platform | Focus |
 |------|----------|-------|
-| **Purchasing** | ERPNext | Source & buy cars from dealers, auctions, individuals |
-| **Content** | Ta7akum | Photo review, listing approval, car descriptions, photography coordination |
+| **Purchasing** | ERPNext | Source & buy cars, pricing & GP optimization, fleet & individual sourcing |
+| **Content** | Ta7akum, Syarah Ops, ERPNext | Vehicle inspection, photo review, listing approval, car descriptions |
 | **Warehouse** | ERPNext, Syarah Ops | Car check-in/check-out, location tracking, stock counts |
 | **Workshop** | ERPNext | Refurbishment, spare parts, maintenance work orders |
 | **Logistics / Shipping** | ERPNext | Inbound/outbound shipments, ownership transfer (Tanazul) |
@@ -77,8 +77,7 @@
 
 | Team | Platform | Focus |
 |------|----------|-------|
-| **Accounting** | Ta7akum, ERPNext | P&L, balance sheet, reconciliation, invoicing |
-| **Pricing** | ERPNext | Car price evaluation and bulk adjustments |
+| **Accounting** | Ta7akum, ERPNext | Invoicing (buy & sell), P&L, balance sheet, reconciliation |
 
 ---
 
@@ -113,7 +112,7 @@
 
 | Department | Teams |
 |------------|-------|
-| **Engineering** | Shopping Experience (×2 PMs, SE Team), LO PM (LO Team), CP PM (CP Team), Individual Sourcing PM (ERP), Operations PM (ERP) |
+| **Engineering** | Shopping Experience (×2 PMs, SE Team + CP Team), LO PM (LO Team), Individual Sourcing PM (ERP), Operations PM (ERP) |
 | **Sales** | New Cars Sales, Used Cars Sales, CRM |
 | **Operations** | Purchasing, Content, Warehouse, Workshop, Logistics, Returns & Warranty |
 | **Marketing** | Marketing |

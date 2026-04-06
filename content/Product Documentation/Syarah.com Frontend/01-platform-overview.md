@@ -80,4 +80,4 @@ The frontend is a server-side rendered (SSR) React application that connects to:
 | **Trackier** | Affiliate marketing — tracks referral conversions |
 
 
-> **Parent**: [← Finalized Documentation](../)
+> **Parent**: [← Product Documentation](../)

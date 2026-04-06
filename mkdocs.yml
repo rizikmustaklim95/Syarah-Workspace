@@ -1,12 +1,12 @@
-site_name: Syarah Platform Docs
+site_name: Syarah Product Documentation
 site_description: Syarah platform documentation — all products, services, and integrations
 docs_dir: content
 dev_addr: 127.0.0.1:4444
 
 theme:
   name: material
-  logo: Finalized Documentation/Syarah Logo 1.png
-  favicon: Finalized Documentation/Syarah Logo 1.png
+  logo: Product Documentation/Syarah Logo 1.png
+  favicon: Product Documentation/Syarah Logo 1.png
   palette:
     - scheme: default
       primary: deep purple
