@@ -1,0 +1,836 @@
+/* =========================================================
+   Auction Page — Mazad Home
+   Mobile-first, RTL, max-width 393px
+   ========================================================= */
+
+/* ── Page Shell ── */
+.auction-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 393px;
+  margin: 0 auto;
+  background: #353535;
+  font-family: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', sans-serif;
+  padding-bottom: 106px; /* bottom nav height */
+}
+
+/* ── Header ── */
+.auction-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  background: #353535;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.auction-header__account {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.auction-header__logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.auction-header__logo-img {
+  height: 32px;
+  width: auto;
+}
+
+.auction-header__logo-text {
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ── Main ── */
+.auction-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Hero Section ── */
+.hero-section {
+  background: #353535;
+  padding: 0 0 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  gap: 12px;
+  padding: 0 28px;
+  width: 100%;
+  scrollbar-width: none;
+  direction: ltr; /* keep LTR so scroll starts at slide 1 */
+}
+
+.hero-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-slide {
+  flex: 0 0 337px;
+  scroll-snap-align: center;
+  border-radius: 8px;
+  height: 148px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 16px;
+  direction: rtl; /* restore RTL inside each slide */
+}
+
+.hero-slide--light {
+  background: #eeeeef;
+}
+
+.hero-slide--purple {
+  background: #eee2fe;
+}
+
+.hero-slide--dark {
+  background: #045c4d;
+}
+
+.hero-slide__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: right;
+}
+
+.hero-slide__content--white .hero-slide__title-bold,
+.hero-slide__content--white .hero-slide__subtitle {
+  color: white;
+}
+
+.hero-slide__title {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #353535;
+  font-weight: 400;
+  margin: 0;
+  max-width: 190px;
+}
+
+.hero-slide__title strong {
+  font-weight: 700;
+}
+
+.hero-slide__title-bold {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #353535;
+  margin: 0;
+}
+
+.hero-slide__subtitle {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #484848;
+  margin: 0;
+  max-width: 230px;
+}
+
+.hero-slide__cars {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-right: 0;
+  pointer-events: none;
+}
+
+.hero-slide__car {
+  height: 54px;
+  width: auto;
+  object-fit: contain;
+}
+
+.hero-slide__car--back {
+  height: 43px;
+  margin-left: -20px;
+}
+
+.hero-slide__check-icon {
+  position: absolute;
+  bottom: 10px;
+  left: 16px;
+  background: white;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Dots */
+.hero-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s, width 0.2s;
+}
+
+.hero-dot--active {
+  background: white;
+  width: 18px;
+  border-radius: 3px;
+}
+
+/* CTA */
+.hero-cta {
+  background: #fe561c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  width: 265px;
+  text-align: center;
+}
+
+/* ── Browse Section ── */
+.browse-section {
+  background: white;
+  padding: 24px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.browse-section__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #e9e9e9;
+  border-radius: 40px;
+  height: 48px;
+  padding: 0 6px 0 6px;
+  gap: 0;
+  direction: rtl;
+}
+
+.filter-bar__go {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fe561c;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.filter-bar__fields {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 0;
+}
+
+.filter-bar__field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: #838383;
+  font-size: 14px;
+  line-height: 1.5;
+  direction: rtl;
+  justify-content: flex-end;
+}
+
+.filter-bar__sep {
+  width: 1px;
+  height: 30px;
+  background: #e9e9e9;
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+/* Filter Tags */
+.filter-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  direction: rtl;
+}
+
+.filter-tags__reset {
+  background: none;
+  border: none;
+  color: #fe561c;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.filter-tag {
+  background: white;
+  border: 1px solid #e9e9e9;
+  border-radius: 80px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #484848;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── Listings Section ── */
+.listings-section {
+  background: #353535;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Auction Card ── */
+.auction-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.11);
+  overflow: hidden;
+  direction: rtl;
+}
+
+.auction-card__image-wrap {
+  position: relative;
+  height: 205px;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.auction-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.auction-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px; /* physical left = visual end in RTL */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  direction: rtl;
+}
+
+.auction-card__badge--ending {
+  background: #f5dddb;
+  color: #d40000;
+}
+
+.auction-card__badge--upcoming {
+  background: #f2f4ff;
+  color: #3c56d4;
+}
+
+.auction-card__timer {
+  position: absolute;
+  top: 12px;
+  right: 12px; /* physical right = visual start in RTL */
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  direction: ltr;
+}
+
+.auction-card__favorite {
+  position: absolute;
+  bottom: 12px;
+  left: 12px; /* physical left = visual end in RTL */
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Card Body */
+.auction-card__body {
+  padding: 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auction-card__name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  text-align: right;
+  line-height: 1.4;
+  margin: 0 0 4px;
+}
+
+.auction-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: rtl;
+}
+
+.auction-card__cell-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #484848;
+  font-size: 12px;
+  line-height: 1.5;
+  direction: rtl;
+}
+
+.auction-card__cell-value {
+  color: #484848;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auction-card__divider {
+  border: none;
+  border-top: 1px solid #e9e9e9;
+  margin: 4px 0;
+}
+
+/* Prices */
+.auction-card__prices {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  direction: rtl;
+  margin-top: 2px;
+}
+
+.auction-card__price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start; /* LEFT-side block: الحد الأدنى */
+}
+
+.auction-card__price-block--right {
+  align-items: flex-end; /* RIGHT-side block: السعر الحالي */
+  text-align: right;
+}
+
+.auction-card__price-label {
+  font-size: 12px;
+  color: #333;
+  line-height: 1.4;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.auction-card__price-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  direction: ltr;
+}
+
+.riyal-sign {
+  font-size: 16px;
+  color: #333;
+  line-height: 1;
+}
+
+.riyal-sign--green {
+  color: #00b362;
+}
+
+.auction-card__price-amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+
+.auction-card__price-amount--green {
+  color: #00b362;
+}
+
+/* Tax note */
+.auction-card__tax {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-start; /* flex-start = visual RIGHT in RTL */
+  direction: rtl;
+  margin-top: -2px;
+}
+
+.auction-card__tax span {
+  font-size: 10px;
+  color: #6d7a8d;
+  line-height: 1.4;
+}
+
+/* Tags */
+.auction-card__tags-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start; /* flex-start = visual RIGHT in RTL */
+  direction: rtl;
+  flex-wrap: wrap;
+}
+
+.auction-card__tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f6f6f6;
+  border-radius: 80px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #484848;
+  line-height: 1.4;
+}
+
+/* CTA Button */
+.auction-card__cta {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: white;
+  border: 1.5px solid #fe561c;
+  border-radius: 4px;
+  color: #fe561c;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.auction-card__cta:hover {
+  background: #fff5f2;
+}
+
+/* ── Inspection Banner ── */
+.inspection-banner {
+  background: #353535;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 16px;
+}
+
+.inspection-banner__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.inspection-banner__text {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+  line-height: 1.5;
+  max-width: 280px;
+}
+
+/* ── Community Section ── */
+.community-section {
+  background: #353535;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.community-section__text {
+  padding: 24px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  direction: rtl;
+}
+
+.community-section__title {
+  font-size: 36px;
+  font-weight: 700;
+  color: white;
+  text-align: right;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.community-section__subtitle {
+  font-size: 15px;
+  color: #ccc;
+  text-align: right;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 300px;
+}
+
+.community-section__btn {
+  background: #fe561c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 265px;
+  text-align: center;
+}
+
+.community-section__visual {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+}
+
+.community-section__bg-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+}
+
+.community-section__whatsapp {
+  position: absolute;
+  bottom: 20px;
+  right: 16px;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.community-section__car {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 70%;
+  height: 140px;
+  object-fit: contain;
+}
+
+/* ── Upcoming Section ── */
+.upcoming-section {
+  background: #353535;
+  padding: 40px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.upcoming-section__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.upcoming-section__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.upcoming-section__countdown {
+  font-size: 16px;
+  color: white;
+  text-align: center;
+  margin: 0;
+  line-height: 1.5;
+  direction: rtl;
+}
+
+.upcoming-section__countdown strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.upcoming-section__carousel {
+  display: flex;
+  overflow-x: auto;
+  gap: 16px;
+  width: 100%;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0 4px;
+}
+
+.upcoming-section__carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.upcoming-section__carousel .auction-card {
+  flex: 0 0 345px;
+  scroll-snap-align: start;
+}
+
+.upcoming-section__btn {
+  background: white;
+  border: 1px solid #353535;
+  border-radius: 4px;
+  color: #fe561c;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 12px;
+  cursor: pointer;
+  width: 265px;
+  text-align: center;
+}
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 393px;
+  height: 106px;
+  background: white;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 0 12px rgba(72, 72, 72, 0.12);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 39px;
+  padding: 16px 0 0;
+  z-index: 100;
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  width: 60px;
+}
+
+.bottom-nav__item span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6c7a8d;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bottom-nav__item--active span {
+  color: #fe561c;
+  font-weight: 700;
+}
+
+/* Home indicator bar */
+.bottom-nav::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  background: #333;
+  border-radius: 100px;
+}

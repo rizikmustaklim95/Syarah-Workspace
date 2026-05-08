@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Syarah Vehicle Inspection Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1A9E5F;
+    --green-light: #E6F7EF;
+    --green-mid: #2EB872;
+    --red: #E53E3E;
+    --red-light: #FFF5F5;
+    --orange: #DD6B20;
+    --orange-light: #FFFAF0;
+    --gray-100: #F7F8FA;
+    --gray-200: #EDF0F4;
+    --gray-400: #9CA3AF;
+    --gray-600: #6B7280;
+    --gray-800: #1F2937;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: #E8EDF2;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* Phone wrapper for desktop preview */
+  .phone-wrapper {
+    width: 390px;
+    max-width: 100%;
+    background: var(--gray-100);
+    border-radius: 44px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.25), inset 0 0 0 2px rgba(255,255,255,0.15);
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 0; background: var(--gray-100); }
+    .phone-wrapper { border-radius: 0; box-shadow: none; width: 100%; }
+  }
+
+  .phone-notch {
+    background: #0A0A0A;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phone-notch .island {
+    width: 120px; height: 32px;
+    background: #0A0A0A;
+    border-radius: 20px;
+    border: 1.5px solid #2a2a2a;
+  }
+
+  .app {
+    height: 780px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    background: var(--gray-100);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .app::-webkit-scrollbar { display: none; }
+
+  /* ─── Header ─── */
+  .header {
+    background: linear-gradient(135deg, #0D6B42 0%, #1A9E5F 60%, #2EB872 100%);
+    padding: 16px 20px 24px;
+    color: white;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(26,158,95,0.4);
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { opacity: 0.6; font-weight: 400; }
+  .header-badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .car-info { display: flex; gap: 12px; align-items: center; }
+  .car-icon {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .car-details h2 { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+  .car-details p { font-size: 12px; opacity: 0.75; }
+  .car-meta {
+    display: flex; gap: 12px; margin-top: 5px;
+  }
+  .car-meta span {
+    font-size: 11px;
+    background: rgba(255,255,255,0.18);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  /* ─── Score card ─── */
+  .score-section {
+    background: var(--white);
+    margin: 16px 16px 0;
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .score-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+  }
+  .score-label { font-size: 13px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; }
+  .score-badge {
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 12px; font-weight: 700;
+  }
+  .score-big {
+    font-size: 46px; font-weight: 800;
+    color: var(--green); line-height: 1;
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .score-big span { font-size: 18px; font-weight: 500; color: var(--gray-400); }
+  .score-bar-wrap {
+    margin-top: 12px;
+    background: var(--gray-200); border-radius: 999px; height: 8px; overflow: hidden;
+  }
+  .score-bar {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #1A9E5F, #2EB872);
+    width: 87%; transition: width 1s ease;
+  }
+  .score-sublabels {
+    display: flex; justify-content: space-between; margin-top: 6px;
+  }
+  .score-sublabels span { font-size: 10px; color: var(--gray-400); }
+
+  /* ─── Stats strip ─── */
+  .stats-strip {
+    display: flex; gap: 8px;
+    margin: 12px 16px 0;
+  }
+  .stat-pill {
+    flex: 1;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-count { font-size: 20px; font-weight: 800; line-height: 1; }
+  .stat-count.green { color: var(--green); }
+  .stat-count.orange { color: var(--orange); }
+  .stat-count.red { color: var(--red); }
+  .stat-name { font-size: 10px; color: var(--gray-600); margin-top: 3px; font-weight: 500; }
+
+  /* ─── Section tabs ─── */
+  .tabs {
+    display: flex; gap: 0;
+    margin: 16px 16px 0;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+  .tab {
+    flex: 1; text-align: center;
+    padding: 8px 4px;
+    border-radius: var(--radius-sm);
+    font-size: 11px; font-weight: 600;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none; background: transparent;
+  }
+  .tab.active {
+    background: var(--green);
+    color: white;
+  }
+  .tab-icon { display: block; font-size: 16px; margin-bottom: 2px; }
+
+  /* ─── Sections ─── */
+  .section-group { margin: 12px 16px 0; }
+  .section-group:last-child { margin-bottom: 80px; }
+
+  .section-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .section-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .section-icon.green { background: var(--green-light); }
+  .section-icon.orange { background: var(--orange-light); }
+  .section-icon.red { background: var(--red-light); }
+
+  .section-title-wrap { flex: 1; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--gray-800); }
+  .section-subtitle { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+
+  .section-score-chip {
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 11px; font-weight: 700;
+  }
+  .section-score-chip.green { background: var(--green-light); color: var(--green); }
+  .section-score-chip.orange { background: var(--orange-light); color: var(--orange); }
+  .section-score-chip.red { background: var(--red-light); color: var(--red); }
+
+  .chevron { transition: transform 0.3s ease; color: var(--gray-400); font-size: 12px; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* Section progress bar */
+  .section-progress {
+    height: 3px; background: var(--gray-200);
+    margin: 0 16px 0;
+  }
+  .section-progress-bar {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.5s ease;
+  }
+  .section-progress-bar.orange { background: var(--orange); }
+
+  /* ─── Category sub-sections ─── */
+  .category-group {
+    border-top: 1px solid var(--gray-200);
+    display: none;
+  }
+  .category-group.open { display: block; }
+
+  .category-header {
+    padding: 10px 16px;
+    background: var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+  }
+  .category-name { font-size: 12px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; }
+  .category-badges { display: flex; gap: 4px; }
+  .mini-badge {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: white;
+  }
+  .mini-badge.green { background: var(--green); }
+  .mini-badge.orange { background: var(--orange); }
+  .mini-badge.red { background: var(--red); }
+
+  /* ─── Inspection Items ─── */
+  .items-list { }
+  .inspection-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--gray-200);
+    transition: background 0.15s;
+  }
+  .inspection-item:last-child { border-bottom: none; }
+  .inspection-item:active { background: var(--gray-100); }
+
+  .item-status-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 13px;
+  }
+  .item-status-dot.good { background: var(--green-light); color: var(--green); }
+  .item-status-dot.minor { background: var(--orange-light); color: var(--orange); }
+  .item-status-dot.major { background: var(--red-light); color: var(--red); }
+  .item-status-dot.na { background: var(--gray-200); color: var(--gray-400); }
+
+  .item-text { flex: 1; font-size: 13px; color: var(--gray-800); line-height: 1.3; }
+  .item-sub { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+
+  .item-arrow { color: var(--gray-400); font-size: 11px; }
+
+  /* ─── Bottom nav ─── */
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    padding: 8px 0 20px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer;
+    color: var(--gray-400);
+    padding: 4px;
+    font-size: 10px; font-weight: 500;
+  }
+  .nav-item.active { color: var(--green); }
+  .nav-icon { font-size: 20px; }
+
+  /* ─── Info banner ─── */
+  .info-banner {
+    margin: 12px 16px 0;
+    background: linear-gradient(135deg, #E6F7EF, #D0F0E0);
+    border: 1px solid #A8E6C2;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .info-banner .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .info-banner h4 { font-size: 13px; font-weight: 700; color: #0D6B42; margin-bottom: 2px; }
+  .info-banner p { font-size: 11px; color: #2D7D55; line-height: 1.4; }
+
+  /* ─── Inspector card ─── */
+  .inspector-card {
+    margin: 12px 16px 0;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; gap: 12px; align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .inspector-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #1A9E5F, #2EB872);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .inspector-info h4 { font-size: 14px; font-weight: 700; color: var(--gray-800); }
+  .inspector-info p { font-size: 11px; color: var(--gray-600); margin-top: 1px; }
+  .inspector-info .date { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+  .verified-badge {
+    margin-left: auto; flex-shrink: 0;
+    background: var(--green-light); color: var(--green);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 10px; font-weight: 700;
+  }
+
+  /* Section content views */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px; font-weight: 700; color: var(--gray-400);
+    text-transform: uppercase; letter-spacing: 0.7px;
+    padding: 10px 16px 6px;
+  }
+
+  /* Highlight items */
+  .highlight-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin: 12px 16px 0;
+  }
+  .highlight-card {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .highlight-card .hc-icon { font-size: 22px; margin-bottom: 6px; }
+  .highlight-card .hc-status {
+    display: inline-block;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px;
+    margin-bottom: 4px;
+  }
+  .highlight-card .hc-status.good { background: var(--green-light); color: var(--green); }
+  .highlight-card .hc-status.minor { background: var(--orange-light); color: var(--orange); }
+  .highlight-card .hc-status.major { background: var(--red-light); color: var(--red); }
+  .highlight-card .hc-title { font-size: 12px; font-weight: 600; color: var(--gray-800); }
+  .highlight-card .hc-sub { font-size: 10px; color: var(--gray-400); margin-top: 2px; }
+
+</style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <div class="phone-notch"><div class="island"></div></div>
+
+  <div class="app" id="mainApp">
+
+    <!-- ── HEADER ── -->
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">syarah<span>.com</span></div>
+        <div class="header-badge">🔍 INSPECTION REPORT</div>
+      </div>
+      <div class="car-info">
+        <div class="car-icon">🚗</div>
+        <div class="car-details">
+          <h2>Toyota Camry 2022</h2>
+          <p>1HGBH41JXMN109186 · Silver</p>
+          <div class="car-meta">
+            <span>⚡ 2.5L 4-Cyl</span>
+            <span>📍 52,300 km</span>
+            <span>🅰️ Auto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCORE CARD ── -->
+    <div class="score-section">
+      <div class="score-header">
+        <span class="score-label">Overall Score</span>
+        <span class="score-badge">✅ Excellent</span>
+      </div>
+      <div class="score-big">87 <span>/ 100</span></div>
+      <div class="score-bar-wrap">
+        <div class="score-bar" style="width: 87%"></div>
+      </div>
+      <div class="score-sublabels">
+        <span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span>
+      </div>
+    </div>
+
+    <!-- ── STATS STRIP ── -->
+    <div class="stats-strip">
+      <div class="stat-pill">
+        <div class="stat-count green">142</div>
+        <div class="stat-name">✅ Passed</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-count orange">18</div>
+        <div class="stat-name">⚠️ Minor</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-count red">3</div>
+        <div class="stat-name">❌ Issues</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-count" style="color:var(--gray-400)">9</div>
+        <div class="stat-name">N/A</div>
+      </div>
+    </div>
+
+    <!-- ── INSPECTOR CARD ── -->
+    <div class="inspector-card">
+      <div class="inspector-avatar">A</div>
+      <div class="inspector-info">
+        <h4>Ahmed Al-Rashidi</h4>
+        <p>Certified Syarah Inspector · #SYR-0042</p>
+        <div class="date">📅 April 12, 2026 · 10:24 AM</div>
+      </div>
+      <div class="verified-badge">✓ Verified</div>
+    </div>
+
+    <!-- ── INFO BANNER ── -->
+    <div class="info-banner">
+      <div class="icon">ℹ️</div>
+      <div>
+        <h4>What does this inspection cover?</h4>
+        <p>172 inspection points across Exterior, Interior, and Mechanical systems — conducted by a certified Syarah inspector.</p>
+      </div>
+    </div>
+
+    <!-- ── KEY HIGHLIGHTS ── -->
+    <div class="section-label">KEY HIGHLIGHTS</div>
+    <div class="highlight-grid">
+      <div class="highlight-card">
+        <div class="hc-icon">🎨</div>
+        <div class="hc-status minor">Minor Issue</div>
+        <div class="hc-title">Paint Condition</div>
+        <div class="hc-sub">Minor scratch rear right</div>
+      </div>
+      <div class="highlight-card">
+        <div class="hc-icon">⚙️</div>
+        <div class="hc-status good">Passed</div>
+        <div class="hc-title">Engine Health</div>
+        <div class="hc-sub">No leaks detected</div>
+      </div>
+      <div class="highlight-card">
+        <div class="hc-icon">🛞</div>
+        <div class="hc-status good">Passed</div>
+        <div class="hc-title">Tires & Wheels</div>
+        <div class="hc-sub">Good tread depth</div>
+      </div>
+      <div class="highlight-card">
+        <div class="hc-icon">🧊</div>
+        <div class="hc-status major">Issue Found</div>
+        <div class="hc-title">AC System</div>
+        <div class="hc-sub">Reduced cooling output</div>
+      </div>
+    </div>
+
+    <!-- ── TABS ── -->
+    <div class="tabs" id="tabBar">
+      <button class="tab active" onclick="switchTab('exterior', this)"><span class="tab-icon">🚘</span>Exterior</button>
+      <button class="tab" onclick="switchTab('interior', this)"><span class="tab-icon">🛋️</span>Interior</button>
+      <button class="tab" onclick="switchTab('mechanical', this)"><span class="tab-icon">⚙️</span>Mechanical</button>
+    </div>
+
+    <!-- ───────────── EXTERIOR TAB ───────────── -->
+    <div class="tab-content active" id="tab-exterior">
+      <div class="section-group">
+
+        <!-- BODY -->
+        <div class="section-card">
+          <div class="section-header" onclick="toggleSection('body')">
+            <div class="section-icon green">🎨</div>
+            <div class="section-title-wrap">
+              <div class="section-title">Body & Paint</div>
+              <div class="section-subtitle">Paint, damage, panels</div>
+            </div>
+            <div class="section-score-chip orange">1 Issue</div>
+            <div class="chevron" id="chevron-body">▼</div>
+          </div>
+          <div class="section-progress">
+            <div class="section-progress-bar" style="width:88%"></div>
+          </div>
+          <div class="category-group" id="section-body">
+
+            <div class="category-header">
+              <span class="category-name">Paint</span>
+              <div class="category-badges">
+                <div class="mini-badge green">4</div>
+                <div class="mini-badge orange">1</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item">
+                <div class="item-status-dot good">✓</div>
+                <div class="item-text">Paint Depth (Re-Paint)<div class="item-sub">Within acceptable range</div></div>
+                <div class="item-arrow">›</div>
+              </div>
+              <div class="inspection-item">
+                <div class="item-status-dot good">✓</div>
+                <div class="item-text">Paint – Left Side</div>
+                <div class="item-arrow">›</div>
+              </div>
+              <div class="inspection-item">
+                <div class="item-status-dot minor">!</div>
+                <div class="item-text">Paint – Right Side<div class="item-sub">Minor scratch near rear door</div></div>
+                <div class="item-arrow">›</div>
+              </div>
+              <div class="inspection-item">
+                <div class="item-status-dot good">✓</div>
+                <div class="item-text">Paint – Front Side</div>
+                <div class="item-arrow">›</div>
+              </div>
+              <div class="inspection-item">
+                <div class="item-status-dot good">✓</div>
+                <div class="item-text">Paint – Rear Side</div>
+                <div class="item-arrow">›</div>
+              </div>
+              <div class="inspection-item">
+                <div class="item-status-dot good">✓</div>
+                <div class="item-text">Paint – Roof</div>
+                <div class="item-arrow">›</div>
+              </div>
+            </div>
+
+            <div class="category-header">
+              <span class="category-name">Body Panels & Damage</span>
+              <div class="category-badges">
+                <div class="mini-badge green">13</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Evidence of Major Damage</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Evidence of Hail Damage</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Evidence of Flood Damage</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Evidence of Rust</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Doors Inspection / Alignment</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Hood Inspection / Alignment</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Trunk / Decklid Inspection</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Roof Inspection</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot na">—</div><div class="item-text">Roof Rack<div class="item-sub">Not equipped</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Door Hinges Operate Properly</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Trunk Hinges / Gas Struts</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot na">—</div><div class="item-text">Power Liftgate<div class="item-sub">Not equipped</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Grille Inspection</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Trim Inspection</div><div class="item-arrow">›</div></div>
+            </div>
+
+            <div class="category-header">
+              <span class="category-name">Glass & Mirrors</span>
+              <div class="category-badges">
+                <div class="mini-badge green">5</div>
+                <div class="mini-badge orange">1</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Windshield Glass</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Side Glass</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Rear Window Glass</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Wiper Blades (Front & Rear)<div class="item-sub">Rear blade showing wear</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Outside Mirrors</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Outside Folding Mirror</div><div class="item-arrow">›</div></div>
+            </div>
+
+            <div class="category-header">
+              <span class="category-name">Exterior Lights</span>
+              <div class="category-badges">
+                <div class="mini-badge green">6</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Front Exterior Lights</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Rear Exterior Lights</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Side Exterior Lights</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Hazard Lights</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">License Plate Lights</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Auto On/Off Lighting</div><div class="item-arrow">›</div></div>
+            </div>
+
+            <div class="category-header">
+              <span class="category-name">Tires, Wheels & Rims</span>
+              <div class="category-badges">
+                <div class="mini-badge green">9</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tires Match Correct Size</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Wheels Match Correct Size</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tire Tread Depth – Front (L/R)<div class="item-sub">6.5 mm / 6.2 mm</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tire Tread Depth – Rear (L/R)<div class="item-sub">5.8 mm / 5.9 mm</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Normal Tire Wear</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tire Pressure – Front (L/R)<div class="item-sub">32 / 32 PSI</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tire Pressure – Rear (L/R)<div class="item-sub">32 / 32 PSI</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Wheels Condition</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Wheel Covers & Center Caps</div><div class="item-arrow">›</div></div>
+            </div>
+
+            <div class="category-header">
+              <span class="category-name">Undercarriage & Frame</span>
+              <div class="category-badges">
+                <div class="mini-badge green">2</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Frame Damage</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Cross Member Damage</div><div class="item-arrow">›</div></div>
+            </div>
+
+          </div>
+        </div><!-- /BODY section -->
+
+      </div>
+    </div><!-- /exterior tab -->
+
+    <!-- ───────────── INTERIOR TAB ───────────── -->
+    <div class="tab-content" id="tab-interior">
+      <div class="section-group">
+
+        <div class="section-card">
+          <div class="section-header" onclick="toggleSection('interior-gen')">
+            <div class="section-icon red">🎛️</div>
+            <div class="section-title-wrap">
+              <div class="section-title">Interior General</div>
+              <div class="section-subtitle">Controls, electronics, comfort</div>
+            </div>
+            <div class="section-score-chip red">2 Issues</div>
+            <div class="chevron" id="chevron-interior-gen">▼</div>
+          </div>
+          <div class="section-progress">
+            <div class="section-progress-bar orange" style="width:78%"></div>
+          </div>
+          <div class="category-group" id="section-interior-gen">
+            <div class="category-header">
+              <span class="category-name">Safety & Electronics</span>
+              <div class="category-badges">
+                <div class="mini-badge green">8</div>
+                <div class="mini-badge red">2</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Airbags</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Seat Belts</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Radio, Speakers, Multimedia</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot major">✕</div><div class="item-text">Air Conditioning System<div class="item-sub">Reduced cooling — service needed</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Heating System</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Defog / Defrost</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Navigation System</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Instrument Panel & Warning Lights</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Backup Rearview Camera</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot major">✕</div><div class="item-text">Alarm / Theft Deterrent<div class="item-sub">Not responding to key fob</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Power Outlets / USB Connections</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Door Locks & Windows Controls</div><div class="item-arrow">›</div></div>
+            </div>
+            <div class="category-header">
+              <span class="category-name">Comfort & Convenience</span>
+              <div class="category-badges">
+                <div class="mini-badge green">6</div>
+                <div class="mini-badge orange">2</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tilt / Telescopic Steering Wheel</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Steering Wheel Controls</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Sunroof / Panoramic<div class="item-sub">Slow response on close</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Push-Button Start System</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Remote Entry System</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Dashboard, AC Vents, Screens<div class="item-sub">Minor scuff on center console</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Glove Box</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Center Console</div><div class="item-arrow">›</div></div>
+            </div>
+            <div class="category-header">
+              <span class="category-name">Trunk & Cargo</span>
+              <div class="category-badges">
+                <div class="mini-badge green">5</div>
+                <div class="mini-badge na" style="background:var(--gray-400)">2</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Luggage Compartment Carpet</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Luggage Compartment Light</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Spare Tire</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Vehicle Jack & Tool Kit</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Emergency Trunk-Lid Release</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot na">—</div><div class="item-text">Cargo Net<div class="item-sub">Not equipped</div></div><div class="item-arrow">›</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header" onclick="toggleSection('upholstery')">
+            <div class="section-icon green">🪑</div>
+            <div class="section-title-wrap">
+              <div class="section-title">Upholstery & Trim</div>
+              <div class="section-subtitle">Seats, panels, carpets</div>
+            </div>
+            <div class="section-score-chip green">Good</div>
+            <div class="chevron" id="chevron-upholstery">▼</div>
+          </div>
+          <div class="section-progress">
+            <div class="section-progress-bar" style="width:93%"></div>
+          </div>
+          <div class="category-group" id="section-upholstery">
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Front Seats</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Rear Seats</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Door Trims & Panels</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Door Sealing Rubber</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Headliner</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Carpets</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Floor Mats<div class="item-sub">Driver mat worn</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Sun Visors & Vanity Mirrors</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Seatbelt Function</div><div class="item-arrow">›</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /interior tab -->
+
+    <!-- ───────────── MECHANICAL TAB ───────────── -->
+    <div class="tab-content" id="tab-mechanical">
+      <div class="section-group">
+
+        <div class="section-card">
+          <div class="section-header" onclick="toggleSection('underhood')">
+            <div class="section-icon green">🔧</div>
+            <div class="section-title-wrap">
+              <div class="section-title">Under Hood</div>
+              <div class="section-subtitle">Fluids, engine, cooling</div>
+            </div>
+            <div class="section-score-chip green">Good</div>
+            <div class="chevron" id="chevron-underhood">▼</div>
+          </div>
+          <div class="section-progress">
+            <div class="section-progress-bar" style="width:90%"></div>
+          </div>
+          <div class="category-group" id="section-underhood">
+            <div class="category-header">
+              <span class="category-name">Fluids</span>
+              <div class="category-badges">
+                <div class="mini-badge green">9</div>
+                <div class="mini-badge orange">1</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Engine Oil<div class="item-sub">Level OK, clean</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Brake Fluid</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Coolant</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Power Steering Fluid<div class="item-sub">Slightly low — top up recommended</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Washer Fluid</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Transmission Fluid</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Oil / Fluid Leaks</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Drive Belts</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Battery</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Alternator Output</div><div class="item-arrow">›</div></div>
+            </div>
+            <div class="category-header">
+              <span class="category-name">Cooling System</span>
+              <div class="category-badges">
+                <div class="mini-badge green">4</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Radiator & Cap</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Cooling Fans</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Water Pump</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Coolant Reservoir</div><div class="item-arrow">›</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header" onclick="toggleSection('undercarriage')">
+            <div class="section-icon green">🔩</div>
+            <div class="section-title-wrap">
+              <div class="section-title">Undercarriage</div>
+              <div class="section-subtitle">Brakes, suspension, exhaust</div>
+            </div>
+            <div class="section-score-chip green">Good</div>
+            <div class="chevron" id="chevron-undercarriage">▼</div>
+          </div>
+          <div class="section-progress">
+            <div class="section-progress-bar" style="width:85%"></div>
+          </div>
+          <div class="category-group" id="section-undercarriage">
+            <div class="category-header">
+              <span class="category-name">Brakes</span>
+              <div class="category-badges">
+                <div class="mini-badge green">5</div>
+                <div class="mini-badge orange">1</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Calipers & Wheel Cylinders</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Brake Pads – Front (L/R)<div class="item-sub">5 mm / 5 mm — approaching service</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Brake Pads – Rear (L/R)<div class="item-sub">7 mm / 7 mm</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Rotors & Drums</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Brake Lines & Hoses</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Parking Brake</div><div class="item-arrow">›</div></div>
+            </div>
+            <div class="category-header">
+              <span class="category-name">Suspension</span>
+              <div class="category-badges">
+                <div class="mini-badge green">6</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Rack-and-Pinion & Boots</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Control Arms & Ball Joints</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Tie Rods & Idler Arm</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Sway Bars & Links</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Springs</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Struts & Shocks</div><div class="item-arrow">›</div></div>
+            </div>
+            <div class="category-header">
+              <span class="category-name">Exhaust & Fuel</span>
+              <div class="category-badges">
+                <div class="mini-badge green">4</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Exhaust Leak (Noise)</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Exhaust Mufflers / Catalytic Converters</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Fuel Tanks</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Fuel Lines</div><div class="item-arrow">›</div></div>
+            </div>
+            <div class="category-header">
+              <span class="category-name">Transmission & Drivetrain</span>
+              <div class="category-badges">
+                <div class="mini-badge green">5</div>
+              </div>
+            </div>
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Automatic Transmission</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Transmission Oil Leak</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">CV Joints & Boots</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Transmission Mountings</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Traces of Dismantling</div><div class="item-arrow">›</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header" onclick="toggleSection('roadtest')">
+            <div class="section-icon green">🏁</div>
+            <div class="section-title-wrap">
+              <div class="section-title">Road Test</div>
+              <div class="section-subtitle">Performance, handling, noise</div>
+            </div>
+            <div class="section-score-chip green">Good</div>
+            <div class="chevron" id="chevron-roadtest">▼</div>
+          </div>
+          <div class="section-progress">
+            <div class="section-progress-bar" style="width:92%"></div>
+          </div>
+          <div class="category-group" id="section-roadtest">
+            <div class="items-list">
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Engine Start Properly</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Engine Idles Properly</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Engine Acceleration</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Engine Sound (Cold / Hot)</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Auto Transmission Function</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Steering System Operation</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot minor">!</div><div class="item-text">Body & Suspension Squeaks<div class="item-sub">Minor rattle over bumps</div></div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Brakes / ABS Operate Properly</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Cruise Control</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Gauges Operate Properly</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">No Abnormal Wind Noise</div><div class="item-arrow">›</div></div>
+              <div class="inspection-item"><div class="item-status-dot good">✓</div><div class="item-text">Wheel Alignment / Pulling</div><div class="item-arrow">›</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /mechanical tab -->
+
+    <!-- ── BOTTOM NAV ── -->
+    <div class="bottom-nav">
+      <div class="nav-item active">
+        <div class="nav-icon">📋</div>
+        <span>Report</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📸</div>
+        <span>Photos</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">🚗</div>
+        <span>Car Details</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">💬</div>
+        <span>Contact</span>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+</div><!-- /phone-wrapper -->
+
+<script>
+  function switchTab(tabName, btn) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    // Show selected
+    document.getElementById('tab-' + tabName).classList.add('active');
+    btn.classList.add('active');
+    // Scroll to top of content
+    document.getElementById('mainApp').scrollTo({ top: 500, behavior: 'smooth' });
+  }
+
+  function toggleSection(id) {
+    const section = document.getElementById('section-' + id);
+    const chevron = document.getElementById('chevron-' + id);
+    if (section.classList.contains('open')) {
+      section.classList.remove('open');
+      chevron.classList.remove('open');
+    } else {
+      section.classList.add('open');
+      chevron.classList.add('open');
+    }
+  }
+
+  // Auto open first section
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleSection('body');
+  });
+</script>
+</body>
+</html>

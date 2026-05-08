@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syarah Shopping Team — Metric Tree</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a2035;
+      --bg-card-hover: #1f2847;
+      --border: #2a3456;
+      --border-glow: #3b5bdb;
+      --text-primary: #e8edf5;
+      --text-secondary: #8b95b0;
+      --text-muted: #5a6380;
+      --accent-blue: #4c7cf5;
+      --accent-cyan: #22d3ee;
+      --accent-purple: #a78bfa;
+      --accent-green: #34d399;
+      --accent-orange: #fb923c;
+      --accent-red: #f87171;
+      --accent-pink: #f472b6;
+      --gradient-header: linear-gradient(135deg, #4c7cf5, #a78bfa, #f472b6);
+      --gradient-card: linear-gradient(145deg, rgba(75, 124, 245, 0.08), rgba(167, 139, 250, 0.04));
+      --shadow-soft: 0 4px 24px rgba(0,0,0,0.3);
+      --shadow-glow: 0 0 30px rgba(76, 124, 245, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* Ambient background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(76,124,245,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 40px 32px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(76,124,245,0.12);
+      border: 1px solid rgba(76,124,245,0.25);
+      color: var(--accent-blue);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: 48px;
+      font-weight: 800;
+      background: var(--gradient-header);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+    .header .subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+    .header .north-star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(34,211,238,0.08));
+      border: 1px solid rgba(52,211,153,0.3);
+      padding: 10px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+    .north-star-badge .star { font-size: 20px; }
+
+    /* ===== NAV TABS ===== */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 48px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      border: none;
+      background: none;
+    }
+    .nav-tab:hover {
+      background: rgba(76,124,245,0.08);
+      color: var(--text-primary);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(76,124,245,0.15), rgba(167,139,250,0.1));
+      color: var(--accent-blue);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(76,124,245,0.15);
+    }
+
+    /* ===== SECTIONS ===== */
+    .section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .section.active { display: block; }
+    .section.rendering {
+      display: block;
+      position: absolute;
+      left: -9999px;
+      visibility: hidden;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 28px;
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      border-color: rgba(76,124,245,0.3);
+      box-shadow: var(--shadow-glow);
+    }
+    .card h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card h2 .icon {
+      font-size: 24px;
+    }
+    .card .card-desc {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin: 24px 0 12px;
+    }
+
+    /* ===== DIAGRAM BOX ===== */
+    .diagram-box {
+      background: rgba(10, 14, 26, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 32px 16px;
+      margin: 20px 0;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .diagram-box .mermaid {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* ===== FORMULA BOX ===== */
+    .formula-box {
+      background: linear-gradient(145deg, rgba(167,139,250,0.08), rgba(76,124,245,0.04));
+      border: 1px solid rgba(167,139,250,0.2);
+      border-radius: var(--radius-sm);
+      padding: 24px 28px;
+      margin: 20px 0;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 14px;
+      line-height: 2;
+      color: var(--accent-purple);
+      white-space: pre-wrap;
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead th {
+      background: rgba(76,124,245,0.08);
+      color: var(--accent-blue);
+      font-weight: 600;
+      text-align: left;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    tbody td {
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(42,52,86,0.4);
+      color: var(--text-primary);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover {
+      background: rgba(76,124,245,0.04);
+    }
+    .priority-critical {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(248,113,113,0.12);
+      color: var(--accent-red);
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .priority-medium {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251,146,60,0.12);
+      color: var(--accent-orange);
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .priority-low {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(52,211,153,0.12);
+      color: var(--accent-green);
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* ===== METRIC CARDS GRID ===== */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .metric-card {
+      background: var(--gradient-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      transition: all 0.25s ease;
+    }
+    .metric-card:hover {
+      border-color: rgba(76,124,245,0.3);
+      transform: translateY(-2px);
+    }
+    .metric-card .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .metric-card .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      background: var(--gradient-header);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metric-card .metric-event {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* ===== MICRO TREE SECTION ===== */
+    .micro-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .micro-number {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .micro-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .micro-cr {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ===== CROSS-TEAM ===== */
+    .dep-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(251,146,60,0.06);
+      border: 1px solid rgba(251,146,60,0.15);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin-bottom: 10px;
+    }
+    .dep-arrow {
+      color: var(--accent-orange);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .dep-text {
+      font-size: 14px;
+    }
+    .dep-team {
+      font-weight: 600;
+      color: var(--accent-orange);
+    }
+
+    /* ===== CR ARROW FLOW ===== */
+    .funnel-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      padding: 24px 0;
+      margin: 20px 0;
+    }
+    .funnel-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+    .funnel-step .step-name {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .funnel-step .step-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .funnel-step .step-event {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: monospace;
+      margin-top: 4px;
+    }
+    .funnel-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 70px;
+      flex-shrink: 0;
+    }
+    .funnel-arrow .arrow-line {
+      color: var(--accent-blue);
+      font-size: 20px;
+    }
+    .funnel-arrow .arrow-cr {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-top: 2px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">🛍️ Squad Metric Tree</div>
+    <h1>Shopping Team</h1>
+    <p class="subtitle">Standard e-commerce funnel from App Sessions to Monthly Total Orders, with micro metric trees for each stage conversion rate.</p>
+    <div class="north-star-badge">
+      <span class="star">⭐</span>
+      North Star: Monthly Total Orders (~14.8K/mo)
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('overview')">Overview</button>
+    <button class="nav-tab" onclick="showSection('main-tree')">Main Metric Tree</button>
+    <button class="nav-tab" onclick="showSection('micro-1')">🔬 Session → Discovery</button>
+    <button class="nav-tab" onclick="showSection('micro-2')">🔬 Discovery → Evaluation</button>
+    <button class="nav-tab" onclick="showSection('micro-3')">🔬 Evaluation → Checkout</button>
+    <button class="nav-tab" onclick="showSection('micro-4')">🔬 Checkout → Order</button>
+    <button class="nav-tab" onclick="showSection('cross-team')">Cross-Team</button>
+  </div>
+
+  <!-- ====================== OVERVIEW ====================== -->
+  <div class="section active" id="overview">
+
+    <div class="card">
+      <h2><span class="icon">📊</span> Funnel Snapshot</h2>
+      <p class="card-desc">Key metrics across the shopping funnel with Mixpanel event volumes.</p>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Browse Events</div>
+          <div class="metric-value">4.5M</div>
+          <div class="metric-event">browse_cars</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Search Events</div>
+          <div class="metric-value">2.7M</div>
+          <div class="metric-event">search</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Car Views</div>
+          <div class="metric-value">5.8M</div>
+          <div class="metric-event">car_view</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Checkout Intents</div>
+          <div class="metric-value">193K</div>
+          <div class="metric-event">checkout</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Orders</div>
+          <div class="metric-value">~14.8K</div>
+          <div class="metric-event">*_order_submit</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">View → Checkout CR</div>
+          <div class="metric-value">3.3%</div>
+          <div class="metric-event">🔴 Critical</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🔄</span> Funnel Flow</h2>
+      <p class="card-desc">Visual conversion flow from sessions through to orders.</p>
+
+      <div class="funnel-flow">
+        <div class="funnel-step">
+          <div class="step-name">Sessions</div>
+          <div class="step-value">—</div>
+          <div class="step-event">$session_start</div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="arrow-line">→</div>
+          <div class="arrow-cr">—</div>
+        </div>
+        <div class="funnel-step">
+          <div class="step-name">Browse</div>
+          <div class="step-value">4.5M</div>
+          <div class="step-event">browse_cars</div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="arrow-line">→</div>
+          <div class="arrow-cr">—</div>
+        </div>
+        <div class="funnel-step">
+          <div class="step-name">Car View</div>
+          <div class="step-value">5.8M</div>
+          <div class="step-event">car_view</div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="arrow-line">→</div>
+          <div class="arrow-cr">3.3%</div>
+        </div>
+        <div class="funnel-step">
+          <div class="step-name">Checkout</div>
+          <div class="step-value">193K</div>
+          <div class="step-event">checkout</div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="arrow-line">→</div>
+          <div class="arrow-cr">7.7%</div>
+        </div>
+        <div class="funnel-step">
+          <div class="step-name">Orders</div>
+          <div class="step-value">~14.8K</div>
+          <div class="step-event">*_order_submit</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🧮</span> Formula Decomposition</h2>
+      <div class="formula-box">Monthly Total Orders
+  = Cash Orders + Finance Orders + Tamara Orders + Amwal Orders
+  = Checkout Intents × Checkout-to-Order CR
+  = Car Views × View→Checkout CR × Checkout→Order CR
+  = Sessions × Session→View CR × View→Checkout CR × Checkout→Order CR</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">📈</span> Conversion Rates</h2>
+      <p class="card-desc">Stage-by-stage conversion rates with priority flags.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Stage Transition</th><th>Current CR</th><th>Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Session → Browse/Search</td><td>—</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Browse → Car View</td><td>—</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td><strong>Car View → Checkout</strong></td><td><strong>3.3%</strong></td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Checkout → Cash Form</td><td>2.8%</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Cash Form → Cash Order</td><td>26%</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Checkout → Finance Form</td><td>20.7%</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Finance Form → Finance Order</td><td>25%</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td><strong>Tamara Widget → Tamara Order</strong></td><td><strong>1.4%</strong></td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td><strong>Amwal Widget → Amwal Order</strong></td><td><strong>1.3%</strong></td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💳</span> Order Breakdown by Payment Method</h2>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Cash Orders</div>
+          <div class="metric-value">1.4K</div>
+          <div class="metric-event">cash_order_submit</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Finance Orders</div>
+          <div class="metric-value">10K</div>
+          <div class="metric-event">finance_order_submit</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tamara (BNPL)</div>
+          <div class="metric-value">2.2K</div>
+          <div class="metric-event">tamara_order_submit</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Amwal (BNPL)</div>
+          <div class="metric-value">1.2K</div>
+          <div class="metric-event">amwal_order_submit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== MAIN TREE ====================== -->
+  <div class="section" id="main-tree">
+    <div class="card">
+      <h2><span class="icon">🌳</span> Main Metric Tree</h2>
+      <p class="card-desc">Full funnel from traffic sources to North Star, showing how sessions decompose into orders.</p>
+
+      <div class="diagram-box">
+        <pre class="mermaid">
+graph BT
+    subgraph L4["🌐 L4 — Traffic Sources"]
+        ORGANIC["🔍 Organic Search"]
+        PAID["💰 Paid Ads"]
+        DIRECT["🏠 Direct"]
+        REFERRAL["🔗 Referral"]
+    end
+
+    subgraph L3_sessions["📱 Sessions"]
+        SESSIONS["App/Web Sessions"]
+    end
+
+    subgraph L3["🔎 L3 — Discovery"]
+        BROWSE["browse_cars\n4.5M"]
+        SEARCH["search\n2.7M"]
+        FILTER["filter_search\n5.9M"]
+    end
+
+    subgraph L2["🚗 L2 — Evaluation"]
+        CAR_VIEW["car_view\n5.8M"]
+        INSPECT_VIEW["inspection_view\n856K"]
+        FAVORITES["add_favorite\n126K"]
+    end
+
+    subgraph L1["🛒 L1 — Conversion"]
+        CHECKOUT["checkout\n193K"]
+    end
+
+    subgraph L0_orders["📦 Order Channels"]
+        CASH["💵 Cash\n1.4K"]
+        FINANCE["🏦 Finance\n10K"]
+        TAMARA["🟣 Tamara\n2.2K"]
+        AMWAL["🔵 Amwal\n1.2K"]
+    end
+
+    subgraph NSM["⭐ North Star"]
+        ORDERS["Monthly Total Orders\n~14.8K"]
+    end
+
+    ORGANIC --> SESSIONS
+    PAID --> SESSIONS
+    DIRECT --> SESSIONS
+    REFERRAL --> SESSIONS
+
+    SESSIONS --> BROWSE
+    SESSIONS --> SEARCH
+    SESSIONS --> FILTER
+
+    BROWSE --> CAR_VIEW
+    SEARCH --> CAR_VIEW
+    FILTER --> CAR_VIEW
+    CAR_VIEW --> INSPECT_VIEW
+    CAR_VIEW --> FAVORITES
+
+    CAR_VIEW --> CHECKOUT
+    INSPECT_VIEW -.-> CHECKOUT
+    FAVORITES -.-> CHECKOUT
+
+    CHECKOUT --> CASH
+    CHECKOUT --> FINANCE
+    CHECKOUT --> TAMARA
+    CHECKOUT --> AMWAL
+
+    CASH --> ORDERS
+    FINANCE --> ORDERS
+    TAMARA --> ORDERS
+    AMWAL --> ORDERS
+
+    style ORDERS fill:#065f46,stroke:#34d399,color:#fff
+    style CHECKOUT fill:#1e3a5f,stroke:#4c7cf5,color:#fff
+    style CAR_VIEW fill:#3b1f5e,stroke:#a78bfa,color:#fff
+        </pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">📐</span> Tree Level Breakdown</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Level</th><th>Metric</th><th>Formula</th><th>Current</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>NSM</strong></td><td>Monthly Total Orders</td><td>Σ All Order Submits</td><td>~14.8K/mo</td></tr>
+            <tr><td><strong>L1</strong></td><td>Checkout Intents</td><td>Car Views × Detail→Checkout CR</td><td>193K</td></tr>
+            <tr><td><strong>L2</strong></td><td>Car Views</td><td>Browse/Search × Browse→View CR</td><td>5.8M</td></tr>
+            <tr><td><strong>L3</strong></td><td>Browse/Search Events</td><td>Sessions × Session→Browse CR</td><td>4.5M + 2.7M</td></tr>
+            <tr><td><strong>L4</strong></td><td>Sessions</td><td>Organic + Paid + Direct + Referral</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== MICRO 1: Session → Discovery ====================== -->
+  <div class="section" id="micro-1">
+    <div class="card">
+      <div class="micro-header">
+        <div class="micro-number">1</div>
+        <div>
+          <div class="micro-title">Session → Discovery</div>
+          <div class="micro-cr">Micro metrics affecting whether a session converts into active browsing</div>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <pre class="mermaid">
+graph BT
+    HOMEPAGE_LOAD["⚡ Homepage Load Time"]
+    CONTENT_REL["📰 Content Relevance"]
+    LANDING_Q["🎯 Landing Page Quality"]
+    ABOVE_FOLD["👁️ Above-the-Fold Engagement"]
+    SEARCH_VIS["🔍 Search Bar Visibility"]
+    NAV_UX["🧭 Navigation UX"]
+    PUSH["🔔 Push Notification Clicks"]
+    DEEP_LINKS["🔗 Deep Link Opens"]
+
+    CR["Session → Browse/Search CR"]
+
+    HOMEPAGE_LOAD --> CR
+    CONTENT_REL --> CR
+    LANDING_Q --> CR
+    ABOVE_FOLD --> CR
+    SEARCH_VIS --> CR
+    NAV_UX --> CR
+    PUSH --> CR
+    DEEP_LINKS --> CR
+
+    style CR fill:#065f46,stroke:#34d399,color:#fff
+        </pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Micro Metric</th><th>Type</th><th>Impact</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Homepage Load Time</td><td>Efficiency</td><td>Slower load → bounce → fewer browses</td></tr>
+            <tr><td>Homepage Content Relevance</td><td>Quality</td><td>Personalized banners/recommendations → more engagement</td></tr>
+            <tr><td>Landing Page Quality Score</td><td>Quality</td><td>SEO/SEM landing pages matching user intent</td></tr>
+            <tr><td>Above-the-Fold Engagement</td><td>Engagement</td><td>First viewport has clear CTA & car inventory</td></tr>
+            <tr><td>Search Bar Visibility</td><td>UX</td><td>Prominent search bar drives discovery</td></tr>
+            <tr><td>Navigation UX</td><td>UX</td><td>Clear categories reduce cognitive load</td></tr>
+            <tr><td>Push Notification Click Rate</td><td>Acquisition</td><td>Re-engagement from Moengage campaigns</td></tr>
+            <tr><td>Deep Link Open Rate</td><td>Acquisition</td><td>SMS/WhatsApp links driving return visits</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== MICRO 2: Discovery → Evaluation ====================== -->
+  <div class="section" id="micro-2">
+    <div class="card">
+      <div class="micro-header">
+        <div class="micro-number">2</div>
+        <div>
+          <div class="micro-title">Discovery → Evaluation</div>
+          <div class="micro-cr">Micro metrics affecting whether a browser clicks into a car detail page</div>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <pre class="mermaid">
+graph BT
+    SEARCH_REL["🔍 Search Result Relevance"]
+    LISTING_Q["📋 Listing Card Quality"]
+    THUMBNAIL["📸 Thumbnail Image Quality"]
+    PRICE["💰 Price Display Clarity"]
+    INVENTORY["📦 Inventory Depth"]
+    FILTER_ACC["🎛️ Filter Accuracy"]
+    SORT["📊 Sort Options"]
+    ZERO_RES["🚫 Zero Result Rate"]
+    UNBXD["🤖 Unbxd Ranking Quality"]
+
+    CR["Browse → Car View CR"]
+
+    SEARCH_REL --> CR
+    LISTING_Q --> CR
+    THUMBNAIL --> CR
+    PRICE --> CR
+    INVENTORY --> CR
+    FILTER_ACC --> CR
+    SORT --> CR
+    ZERO_RES --> CR
+    UNBXD --> CR
+
+    style CR fill:#065f46,stroke:#34d399,color:#fff
+        </pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Micro Metric</th><th>Type</th><th>Impact</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Search Result Relevance</td><td>Quality</td><td>Unbxd ranking directly affects CTR</td></tr>
+            <tr><td>Listing Card Quality</td><td>UX</td><td>Photo + price + key specs visible at glance</td></tr>
+            <tr><td>Thumbnail Image Quality</td><td>Content</td><td>Professional photos → higher click-through</td></tr>
+            <tr><td>Price Display Clarity</td><td>UX</td><td>Hidden or unclear pricing → drop-off</td></tr>
+            <tr><td>Inventory Depth per Segment</td><td>Supply</td><td>More cars in desired segment → more clicks</td></tr>
+            <tr><td>Filter Accuracy & Options</td><td>UX</td><td>Wrong filters = frustration & exits</td></tr>
+            <tr><td>Sort Options Effectiveness</td><td>UX</td><td>Relevant default sort → quicker match</td></tr>
+            <tr><td>Zero Result Rate</td><td>Quality</td><td>High zero-result rate = lost sessions</td></tr>
+            <tr><td>Unbxd Search Ranking</td><td>Algorithm</td><td>ML ranking model quality drives relevance</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== MICRO 3: Evaluation → Checkout ====================== -->
+  <div class="section" id="micro-3">
+    <div class="card">
+      <div class="micro-header">
+        <div class="micro-number">3</div>
+        <div>
+          <div class="micro-title">Evaluation → Checkout Intent</div>
+          <div class="micro-cr">🔴 Most critical stage — currently 3.3% conversion rate (5.8M → 193K)</div>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <pre class="mermaid">
+graph BT
+    PHOTO["📸 Photo Quality & 360° View"]
+    PRICE_COMP["💰 Price Competitiveness"]
+    INSPECT["🔍 Inspection Grade Visibility"]
+    SPECS["📋 Spec Completeness"]
+    FIN_VIS["🏦 Financing Options Visibility"]
+    MONTHLY["💳 Monthly Payment Display"]
+    DELIVERY["🚚 Delivery Timeline Clarity"]
+    WARRANTY["🛡️ Warranty/Return Policy"]
+    SIMILAR["🔄 Similar Cars Cross-Sell"]
+    TRUST["⭐ Trust Signals"]
+    MOBILE["📱 Mobile VDP UX"]
+    SPEED["⚡ VDP Page Speed"]
+
+    CR["Car View → Checkout CR\nCurrent: 3.3%"]
+
+    PHOTO --> CR
+    PRICE_COMP --> CR
+    INSPECT --> CR
+    SPECS --> CR
+    FIN_VIS --> CR
+    MONTHLY --> CR
+    DELIVERY --> CR
+    WARRANTY --> CR
+    SIMILAR --> CR
+    TRUST --> CR
+    MOBILE --> CR
+    SPEED --> CR
+
+    style CR fill:#7f1d1d,stroke:#f87171,color:#fff
+        </pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Micro Metric</th><th>Type</th><th>Impact</th><th>Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Photo Quality & 360° View</td><td>Content</td><td>Rich media → confidence → checkout</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Price Competitiveness</td><td>Business</td><td>Overpriced = instant drop-off</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Inspection Grade Visibility</td><td>Trust</td><td>856K views — concerns kill conversion</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Spec Sheet Completeness</td><td>Content</td><td>Missing specs = uncertainty</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Financing Options Visibility</td><td>UX</td><td>Many users finance — must see options early</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Monthly Payment Display</td><td>UX</td><td>Reduces sticker shock for car price</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Delivery Timeline Clarity</td><td>UX</td><td>Unclear timeline = hesitation</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Warranty/Return Policy Clarity</td><td>Trust</td><td>10-day trial is USP — must be prominent</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Similar Cars Cross-Sell</td><td>Engagement</td><td>Keeps user in funnel if car isn't right</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Trust Signals (Reviews, Badges)</td><td>Trust</td><td>Reviews, inspection badges, certifications</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Mobile VDP UX</td><td>Efficiency</td><td>Majority traffic is mobile</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>VDP Page Load Speed</td><td>Efficiency</td><td>Slow pages kill conversion</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== MICRO 4: Checkout → Order ====================== -->
+  <div class="section" id="micro-4">
+    <div class="card">
+      <div class="micro-header">
+        <div class="micro-number">4</div>
+        <div>
+          <div class="micro-title">Checkout → Order Submit</div>
+          <div class="micro-cr">Split into 4 sub-funnels: Cash, Finance, Tamara, Amwal</div>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <pre class="mermaid">
+graph BT
+    AUTH["🔐 Auth/Login Friction"]
+    FORM_C["📝 Form Field Clarity"]
+    FORM_L["📏 Form Length"]
+    PAY_OPT["💳 Payment Options Clarity"]
+    ELIG["✅ Financing Eligibility"]
+    ARIB["🏦 ARIB Approval Rate"]
+    TAMARA_A["🟣 Tamara Approval Rate"]
+    AMWAL_A["🔵 Amwal Approval Rate"]
+    SADAD["🏧 SADAD Payment UX"]
+    ERROR["❌ Form Error Rate"]
+    MOB_CO["📱 Mobile Checkout UX"]
+    PRICE_BD["🧾 Price Breakdown"]
+
+    CASH_CR["💵 Cash CR\n0.7%"]
+    FIN_CR["🏦 Finance CR\n5.2%"]
+    TAM_CR["🟣 Tamara CR\n1.1%"]
+    AMW_CR["🔵 Amwal CR\n0.6%"]
+
+    AUTH --> CASH_CR
+    AUTH --> FIN_CR
+    FORM_C --> CASH_CR
+    FORM_C --> FIN_CR
+    FORM_L --> CASH_CR
+    FORM_L --> FIN_CR
+    SADAD --> CASH_CR
+    PAY_OPT --> CASH_CR
+    ELIG --> FIN_CR
+    ARIB --> FIN_CR
+    TAMARA_A --> TAM_CR
+    AMWAL_A --> AMW_CR
+    ERROR --> CASH_CR
+    ERROR --> FIN_CR
+    MOB_CO --> CASH_CR
+    MOB_CO --> FIN_CR
+    MOB_CO --> TAM_CR
+    MOB_CO --> AMW_CR
+    PRICE_BD --> CASH_CR
+    PRICE_BD --> FIN_CR
+
+    style CASH_CR fill:#7f1d1d,stroke:#f87171,color:#fff
+    style TAM_CR fill:#7f1d1d,stroke:#f87171,color:#fff
+    style AMW_CR fill:#7f1d1d,stroke:#f87171,color:#fff
+    style FIN_CR fill:#1e3a5f,stroke:#4c7cf5,color:#fff
+        </pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Micro Metric</th><th>Type</th><th>Affects</th><th>Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Auth/Login Friction</td><td>UX</td><td>All channels</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Form Field Clarity</td><td>UX</td><td>All channels</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Form Length & Steps</td><td>UX</td><td>All channels</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Financing Eligibility Rate</td><td>Business</td><td>Finance</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>ARIB Approval Rate</td><td>External</td><td>Finance</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Tamara Approval Rate</td><td>External</td><td>Tamara BNPL</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Amwal Approval Rate</td><td>External</td><td>Amwal BNPL</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>SADAD Payment UX</td><td>UX</td><td>Cash</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Form Error Rate</td><td>Quality</td><td>All channels</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+            <tr><td>Mobile Checkout UX</td><td>UX</td><td>All channels</td><td><span class="priority-critical">🔴 Critical</span></td></tr>
+            <tr><td>Price Breakdown Transparency</td><td>Trust</td><td>All channels</td><td><span class="priority-medium">🟡 Medium</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== CROSS-TEAM ====================== -->
+  <div class="section" id="cross-team">
+    <div class="card">
+      <h2><span class="icon">🔗</span> Cross-Team Dependencies</h2>
+      <p class="card-desc">Other teams whose outputs directly affect the Shopping Team's North Star.</p>
+
+      <div class="dep-card">
+        <div class="dep-arrow">📸 →</div>
+        <div class="dep-text"><span class="dep-team">Content Team</span> — Inventory volume (more posted vehicles → more car views → more orders)</div>
+      </div>
+      <div class="dep-card">
+        <div class="dep-arrow">⚙️ →</div>
+        <div class="dep-text"><span class="dep-team">ERP Team</span> — Fleet purchasing volume (dominant supply source)</div>
+      </div>
+      <div class="dep-card">
+        <div class="dep-arrow">🚗 →</div>
+        <div class="dep-text"><span class="dep-team">Individual Sourcing</span> — Individual vehicle supply (higher margin vehicles)</div>
+      </div>
+      <div class="dep-card">
+        <div class="dep-arrow">📸 →</div>
+        <div class="dep-text"><span class="dep-team">Content Team</span> — Photo & spec quality (directly affects View→Checkout CR)</div>
+      </div>
+      <div class="dep-card">
+        <div class="dep-arrow">⚙️ →</div>
+        <div class="dep-text"><span class="dep-team">ERP / Procurement</span> — Pricing accuracy (competitive pricing → higher conversion)</div>
+      </div>
+      <div class="dep-card">
+        <div class="dep-arrow">📸 →</div>
+        <div class="dep-text"><span class="dep-team">Content / Inspection</span> — Inspection quality (trustworthy reports → higher conversion)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Mermaid init - startOnLoad false so we can control rendering
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1e3a5f',
+      primaryTextColor: '#e8edf5',
+      primaryBorderColor: '#4c7cf5',
+      lineColor: '#4c7cf5',
+      secondaryColor: '#2a1f3b',
+      tertiaryColor: '#1a2035',
+      fontFamily: 'Inter, sans-serif',
+      fontSize: '13px',
+      background: '#0a0e1a',
+      mainBkg: '#1a2035',
+      nodeBorder: '#4c7cf5',
+      clusterBkg: 'rgba(76,124,245,0.06)',
+      clusterBorder: 'rgba(76,124,245,0.2)',
+      titleColor: '#e8edf5',
+      edgeLabelBackground: '#1a2035'
+    },
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis',
+      rankSpacing: 60,
+      nodeSpacing: 40
+    }
+  });
+
+  // Track which sections have been rendered
+  const renderedSections = new Set();
+
+  // Render mermaid diagrams in a section
+  async function renderMermaidInSection(sectionId) {
+    if (renderedSections.has(sectionId)) return;
+    const section = document.getElementById(sectionId);
+    const diagrams = section.querySelectorAll('.mermaid');
+    if (diagrams.length === 0) {
+      renderedSections.add(sectionId);
+      return;
+    }
+
+    // Temporarily make visible offscreen for rendering
+    const wasActive = section.classList.contains('active');
+    if (!wasActive) {
+      section.classList.add('rendering');
+    }
+
+    // Give the browser a frame to layout
+    await new Promise(r => setTimeout(r, 50));
+    await mermaid.run({ nodes: diagrams });
+
+    if (!wasActive) {
+      section.classList.remove('rendering');
+    }
+    renderedSections.add(sectionId);
+  }
+
+  // Tab switching
+  async function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+    await renderMermaidInSection(id);
+  }
+
+  // On page load, render all sections' mermaid diagrams
+  // We do this by temporarily making each section visible offscreen
+  window.addEventListener('DOMContentLoaded', async () => {
+    const allSections = document.querySelectorAll('.section');
+    for (const section of allSections) {
+      await renderMermaidInSection(section.id);
+    }
+  });
+</script>
+
+</body>
+</html>

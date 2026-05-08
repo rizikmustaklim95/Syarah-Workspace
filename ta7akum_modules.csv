@@ -1,0 +1,100 @@
+Module,Sub Module / Page,Team
+Cars Admin,Car Inspection Requests,Operations / Supply
+Cars Admin,Sell To Syarah Config,Operations / Supply
+Cars Admin,Rejected Cars Report,Operations / Supply
+Cars Admin,Inspections List,Operations / Supply
+Content,Notification,Content / Marketing
+Content,Content Team Performance,Content
+Content,Car Image Management,Content
+Content,Background Removal Listing,Content
+Content,Documents,Content
+Content,Deleted And Rejected Cars,Content
+Content,Reasons,Content
+Content,Image Editor Configuration,Content
+Content,Rejected Configuration Period,Content
+Content,Photography Tasks,Photography / Content
+Content,Photography Tasks Submissions,Photography / Content
+Content,Vin Lookup,Content
+Content,Sourcing By Dealer,Supply
+Content,Appointments List,Operations
+Content,Appointment Sources,Operations
+Content Dashboard,-,Content / Management
+Dashboard Admins,Menus,IT / System Admins
+Dashboard Admins,Administrators Admins,IT / System Admins
+Dashboard Admins,Permissions,IT / System Admins
+Dashboard Admins,Dealer App Login,IT / System Admins
+Dashboard Admins,Product Configuration Pages,IT / System Admins
+Dashboard Admins,Logs,IT / System Admins
+Dashboard Admins,Technical Pages,IT / System Admins
+Dealers Admin,-,Supply
+Dealers Oem Branches,-,Supply
+Finance Applications,-,Finance / Sales
+Inspection,Users,Inspection / Operations
+Inspection,Damages Management,Inspection / Content
+Inspection,Damage Parts,Inspection / Content
+Inspection,Car Grading,Inspection / Content
+Inspection,Inspection Branches,Inspection / Operations
+Inspection,Inspection Comparison,Inspection / Quality
+Looker Dashboards,-,Management / Data Analytics
+Online Cars Admin,My Tasks,Sales / Customer Service
+Online Cars Admin,All Cars,Sales / Inventory
+Online Cars Admin,All Orders,Sales / Customer Service
+Online Cars Admin,Request Moaqib Payment,Finance / Moaqib
+Online Cars Admin,Add Car,Cars / Inventory
+Online Cars Admin,Update New Cars Inventory,Cars / Inventory
+Online Cars Admin,Referral Codes,Marketing
+Online Cars Admin,Settings,System Admins
+Online Cars Admin,Inspection Categories Settings,Inspection / Operations
+Online Cars Admin,Web Translate Manager,Content / Localization
+Online Cars Admin,Translate Manager Log,Content / Localization
+Online Cars Admin,Referrers Rewards,Marketing / Finance
+Online Cars Admin,Mobile Translate Manager,Content / Localization
+Online Cars Admin,Marketing,Marketing
+Online Cars Admin,Faqs,Content / Customer Service
+Online Cars Admin,Pending Inventory,Cars / Inventory
+Online Cars Admin,Video And 360 Review,Content
+Online Cars Admin,Auto Assign Agents,Sales / Customer Service
+Online Cars Admin,Returned Orders,Post-Sales / Customer Service
+Online Cars Admin,Update Returned Car,Post-Sales / Inventory
+Photographer,Waiting List Erp,Photography
+Photographer,Photographer Report,Photography
+Photographer,New Photographer Report,Photography
+Photographer,Photographer Performance Summary Report,Photography / Management
+Policy Management,-,Management / Admin
+Reports,Error Logs,Tech / IT
+Reports,New Finance Orders,Finance / Sales
+Reports,Accounting,Finance / Accounting
+Reports,Syarah Online,Management / Sales
+Site Settings,Structured Data,SEO / Marketing
+Site Settings,Specs Template,Content
+Site Settings,Colors Tool,Content
+Site Settings,Client Api Management,Tech / Partner Success
+Site Settings,Makers And Models Admin,Content / Inventory
+Site Settings,Hp Instagram Feed,Marketing
+Site Settings,Search Brief Content,Content / Marketing
+Site Settings,Cities Admin,System Admins
+Site Settings,Car Shape Admin,Content / Inventory
+Site Settings,Footer Links,Content / Marketing
+Site Settings,Phone Type,System Admins
+Site Settings,Support Numbers,System Admins / Customer Service
+Site Settings,Set Ios Version,Tech / Product
+Site Settings,Pop Up Campaigns,Marketing
+Site Settings,Sms Priority Settings,Tech / Marketing
+Site Settings,Finance Settings,Finance / Sales
+Site Settings,Edit Packages Prices,Marketing / Finance
+Site Settings,Elastic Search,Tech / IT
+Site Settings,Content,Content
+Site Settings,Customer Care Working Hours,Customer Service / Admin
+Site Settings,Meta Data,SEO / Marketing
+Site Settings,Sell Syarah Scrape Leads,Supply / Operations
+Site Settings,Deal Search Listing Management,Content / Marketing
+Site Settings,Messaging Config,Tech / Marketing
+Site Settings,Search Feed Management,Marketing / Content
+Site Settings,Wakalat Management,Content / Partner Success
+Site Settings,Set Android Version,Tech / Product
+Site Settings,Saddad Setting,Finance
+Site Settings,Countries Admin,System Admins
+Site Settings,Service Configurations,Tech / System Admins
+Survey Tool,-,Customer Care
+Url Shortener,-,Marketing
+Users Admin,-,System Admins

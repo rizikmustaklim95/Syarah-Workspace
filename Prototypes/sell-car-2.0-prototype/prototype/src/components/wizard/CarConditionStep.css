@@ -1,0 +1,273 @@
+.condition-step {
+  padding: 16px 0;
+}
+
+.condition-step .step-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.condition-step .step-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.condition-step .section {
+  margin-bottom: 28px;
+}
+
+.condition-step .section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+/* Section Label Row */
+.condition-step .section-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.condition-step .section-label-row .section-label {
+  margin-bottom: 0;
+}
+
+.condition-step .section-info-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.condition-step .section-info-hint__icon {
+  font-size: 0.8rem;
+}
+
+.section-label__icon {
+  font-size: 1.1rem;
+}
+
+/* Odometer Cards */
+.odometer-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.odometer-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--bg-white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.odometer-card:hover {
+  border-color: var(--primary);
+  background: var(--bg);
+}
+
+.odometer-card--active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.odometer-card__text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.odometer-card--active .odometer-card__text {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.odometer-card__check {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* Dimmed odometer card */
+.odometer-card--dimmed {
+  opacity: 0.55;
+}
+
+.odometer-card--dimmed:hover {
+  opacity: 0.8;
+}
+
+/* Rejection Banner */
+.condition-step .rejection-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 14px;
+  background: linear-gradient(135deg, #FFF5F5, #FFF0E6);
+  border: 1.5px solid #FECACA;
+  border-radius: var(--radius-md);
+}
+
+.condition-step .rejection-banner__icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.condition-step .rejection-banner__content {
+  flex: 1;
+}
+
+.condition-step .rejection-banner__title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #B91C1C;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.condition-step .rejection-banner__subtitle {
+  font-size: 0.8rem;
+  color: #92400E;
+  line-height: 1.4;
+}
+
+/* Back to Home Link */
+.condition-step .back-home-link {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 8px 16px;
+  transition: color var(--transition);
+}
+
+.condition-step .back-home-link:hover {
+  color: var(--primary);
+}
+
+/* Ownership Buttons */
+.ownership-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ownership-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.ownership-btn:hover {
+  border-color: var(--primary);
+  background: var(--bg);
+}
+
+.ownership-btn--active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.ownership-btn__radio {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color var(--transition);
+}
+
+.ownership-btn--active .ownership-btn__radio {
+  border-color: var(--primary);
+}
+
+.ownership-btn__radio-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: fadeIn 0.15s ease;
+}
+
+.ownership-btn__text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.ownership-btn--active .ownership-btn__text {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Actions */
+.condition-step .step-actions {
+  padding-top: 8px;
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-link {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.back-link:hover {
+  color: var(--primary);
+}
+
+@media (min-width: 480px) {
+  .odometer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ownership-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .condition-step .step-title {
+    font-size: 1.75rem;
+  }
+}

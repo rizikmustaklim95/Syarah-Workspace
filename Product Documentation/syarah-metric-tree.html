@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syarah Deterministic Metric Tree</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f36;
+            --bg-card-hover: #222844;
+            --border-subtle: rgba(255,255,255,0.06);
+            --border-glow: rgba(99,102,241,0.3);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --focus-color: #6366f1;
+            --focus-glow: rgba(99,102,241,0.15);
+            --l1-color: #3b82f6;
+            --l1-glow: rgba(59,130,246,0.15);
+            --l2-color: #8b5cf6;
+            --l2-glow: rgba(139,92,246,0.15);
+            --l3-color: #06b6d4;
+            --l3-glow: rgba(6,182,212,0.15);
+            --l4-color: #10b981;
+            --l4-glow: rgba(16,185,129,0.15);
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --connector-color: rgba(99,102,241,0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(99,102,241,0.04) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(59,130,246,0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(99,102,241,0.1);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--focus-color);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .header .subtitle-formula {
+            margin-top: 12px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 13px;
+            color: var(--focus-color);
+            padding: 8px 20px;
+            background: rgba(99,102,241,0.08);
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        /* Level section */
+        .level-section {
+            margin-bottom: 48px;
+        }
+
+        .level-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .level-badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .level-badge.focus { background: var(--focus-glow); color: var(--focus-color); border: 1px solid rgba(99,102,241,0.3); }
+        .level-badge.l1 { background: var(--l1-glow); color: var(--l1-color); border: 1px solid rgba(59,130,246,0.3); }
+        .level-badge.l2 { background: var(--l2-glow); color: var(--l2-color); border: 1px solid rgba(139,92,246,0.3); }
+        .level-badge.l3 { background: var(--l3-glow); color: var(--l3-color); border: 1px solid rgba(6,182,212,0.3); }
+        .level-badge.l4 { background: var(--l4-glow); color: var(--l4-color); border: 1px solid rgba(16,185,129,0.3); }
+
+        .level-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .level-connector {
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0;
+        }
+
+        .level-connector svg {
+            opacity: 0.4;
+        }
+
+        /* Cards grid */
+        .cards-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .cards-grid.single { grid-template-columns: 1fr; max-width: 600px; margin: 0 auto; }
+        .cards-grid.double { grid-template-columns: repeat(2, 1fr); }
+        .cards-grid.triple { grid-template-columns: repeat(3, 1fr); }
+        .cards-grid.quad { grid-template-columns: repeat(2, 1fr); }
+
+        @media (max-width: 768px) {
+            .cards-grid.double, .cards-grid.triple, .cards-grid.quad {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Metric Card */
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .metric-card.focus-card::before { background: linear-gradient(90deg, var(--focus-color), #818cf8); }
+        .metric-card.l1-card::before { background: linear-gradient(90deg, var(--l1-color), #60a5fa); }
+        .metric-card.l2-card::before { background: linear-gradient(90deg, var(--l2-color), #a78bfa); }
+        .metric-card.l3-card::before { background: linear-gradient(90deg, var(--l3-color), #22d3ee); }
+        .metric-card.l4-card::before { background: linear-gradient(90deg, var(--l4-color), #34d399); }
+
+        .metric-card:hover {
+            border-color: var(--border-glow);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .metric-card.focus-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(99,102,241,0.02));
+            border-color: rgba(99,102,241,0.2);
+        }
+
+        .metric-card.focus-card:hover {
+            border-color: rgba(99,102,241,0.4);
+            box-shadow: 0 8px 40px rgba(99,102,241,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .focus-card .card-icon { background: var(--focus-glow); }
+        .l1-card .card-icon { background: var(--l1-glow); }
+        .l2-card .card-icon { background: var(--l2-glow); }
+        .l3-card .card-icon { background: var(--l3-glow); }
+        .l4-card .card-icon { background: var(--l4-glow); }
+
+        .card-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .focus-card .card-name { font-size: 24px; }
+
+        .card-formula {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 6px 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: -1px;
+        }
+
+        .focus-card .card-value { font-size: 36px; color: var(--focus-color); }
+        .l1-card .card-value { color: var(--l1-color); }
+        .l2-card .card-value { color: var(--l2-color); }
+        .l3-card .card-value { color: var(--l3-color); }
+        .l4-card .card-value { color: var(--l4-color); }
+
+        .card-unit {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .card-detail {
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 13px;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .detail-value.green { color: var(--accent-green); }
+        .detail-value.orange { color: var(--accent-orange); }
+        .detail-value.red { color: var(--accent-red); }
+
+        .event-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: rgba(99,102,241,0.1);
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 11px;
+            color: var(--focus-color);
+        }
+
+        .event-tag.param {
+            background: rgba(245,158,11,0.1);
+            border-color: rgba(245,158,11,0.15);
+            color: var(--accent-orange);
+        }
+
+        .feeds-into {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .feeds-into span {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Connector arrows between levels */
+        .connector-section {
+            display: flex;
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .connector-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .connector-line {
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, var(--connector-color), transparent);
+        }
+
+        .connector-chevron {
+            color: var(--text-muted);
+            font-size: 14px;
+            opacity: 0.5;
+        }
+
+        /* Analysis Section */
+        .analysis-section {
+            margin-top: 64px;
+            background: linear-gradient(135deg, rgba(245,158,11,0.05), rgba(245,158,11,0.01));
+            border: 1px solid rgba(245,158,11,0.15);
+            border-radius: 20px;
+            padding: 36px;
+        }
+
+        .analysis-section h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--accent-orange);
+        }
+
+        .analysis-section .subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .analysis-method {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .analysis-method:hover {
+            border-color: rgba(245,158,11,0.3);
+        }
+
+        .method-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: rgba(245,158,11,0.15);
+            color: var(--accent-orange);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .method-title {
+            font-size: 15px;
+            font-weight: 600;
+            display: inline;
+            color: var(--text-primary);
+        }
+
+        .method-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            line-height: 1.7;
+            padding-left: 34px;
+        }
+
+        .method-example {
+            margin-top: 10px;
+            padding: 12px 14px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-left: 34px;
+            white-space: pre-wrap;
+        }
+
+        /* Candidate events list */
+        .candidate-events {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .candidate-event {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .candidate-event:hover {
+            border-color: rgba(245,158,11,0.3);
+        }
+
+        .candidate-name {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--accent-orange);
+        }
+
+        .candidate-volume {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .candidate-hypothesis {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Initiative section */
+        .initiative-section {
+            margin-top: 64px;
+        }
+
+        .initiative-section h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .initiative-section .subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        .initiative-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 16px;
+            align-items: start;
+            transition: all 0.3s;
+        }
+
+        .initiative-card:hover {
+            border-color: var(--border-glow);
+            transform: translateX(4px);
+        }
+
+        .initiative-target {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .initiative-target.l3 { background: var(--l3-glow); color: var(--l3-color); }
+        .initiative-target.l2 { background: var(--l2-glow); color: var(--l2-color); }
+        .initiative-target.l1 { background: var(--l1-glow); color: var(--l1-color); }
+
+        .initiative-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .initiative-hypothesis {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .initiative-impact {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-green);
+            white-space: nowrap;
+        }
+
+        /* Tooltip */
+        .tooltip-trigger {
+            cursor: help;
+            border-bottom: 1px dashed var(--text-muted);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 64px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: var(--focus-color);
+            text-decoration: none;
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease-out both;
+        }
+
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.1s; }
+        .delay-3 { animation-delay: 0.15s; }
+        .delay-4 { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header class="header animate-in">
+        <div class="header-badge">📐 Deterministic Metric Tree</div>
+        <h1>Syarah Value Architecture</h1>
+        <p>Every node is a mathematical decomposition. Initiatives are hypothesis-based bets attached to specific nodes.</p>
+        <div class="subtitle-formula">Based on Mixpanel's "Messy Middle" Value Architecture framework</div>
+    </header>
+
+    <!-- ═══════════ FOCUS METRIC ═══════════ -->
+    <section class="level-section animate-in delay-1">
+        <div class="level-label">
+            <span class="level-badge focus">Focus Metric</span>
+            <span class="level-title">The one number we optimize the entire org around</span>
+        </div>
+        <div class="cards-grid single">
+            <div class="metric-card focus-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-name">GMV</div>
+                        <div style="font-size:13px; color:var(--text-secondary); margin-bottom:8px">Gross Merchandise Value</div>
+                    </div>
+                    <div class="card-icon">💰</div>
+                </div>
+                <div class="card-formula">GMV = Total Orders × AOV</div>
+                <div class="card-value">Orders × AOV</div>
+                <div class="card-unit">Total SAR value of vehicles sold through the platform</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label">Decomposition</span>
+                        <span class="detail-value">2 L1 Metrics</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Why not Revenue?</span>
+                        <span class="detail-value" style="font-weight:400; font-size:12px; max-width:280px; text-align:right">Revenue depends on take rate & financing commission — GMV is the purer demand signal that product teams can directly influence</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Connector -->
+    <div class="connector-section">
+        <div class="connector-arrow">
+            <div class="connector-line"></div>
+            <div class="connector-chevron">▼</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ L1 METRICS ═══════════ -->
+    <section class="level-section animate-in delay-2">
+        <div class="level-label">
+            <span class="level-badge l1">L1</span>
+            <span class="level-title">Direct components of GMV — move either one and GMV moves</span>
+        </div>
+        <div class="cards-grid double">
+
+            <!-- Total Orders -->
+            <div class="metric-card l1-card">
+                <div class="card-header">
+                    <div><div class="card-name">Total Orders</div></div>
+                    <div class="card-icon">🛒</div>
+                </div>
+                <div class="card-formula">Cash + Finance + BNPL</div>
+                <div class="card-value">~14,800</div>
+                <div class="card-unit">completed orders / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">cash_order_submit</span></span>
+                        <span class="detail-value">1,400</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">finance_order_submit</span></span>
+                        <span class="detail-value">10,000</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">BNPL (Tamara + Amwal + Tabby)</span>
+                        <span class="detail-value">~3,400</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>GMV</span></div>
+            </div>
+
+            <!-- AOV -->
+            <div class="metric-card l1-card">
+                <div class="card-header">
+                    <div><div class="card-name">AOV</div></div>
+                    <div class="card-icon">💵</div>
+                </div>
+                <div class="card-formula">avg(post_price) across orders</div>
+                <div class="card-value">avg SAR</div>
+                <div class="card-unit">average order value per vehicle</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label">Tracked via</span>
+                        <span class="detail-value"><span class="event-tag param">post_price</span> param</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Available on</span>
+                        <span class="detail-value" style="font-size:12px">checkout, order_submit events</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Influenced by</span>
+                        <span class="detail-value" style="font-size:12px">Inventory mix, pricing strategy</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>GMV</span></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Connector -->
+    <div class="connector-section">
+        <div class="connector-arrow">
+            <div class="connector-line"></div>
+            <div class="connector-chevron">▼</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ L2 METRICS ═══════════ -->
+    <section class="level-section animate-in delay-3">
+        <div class="level-label">
+            <span class="level-badge l2">L2</span>
+            <span class="level-title">Order decomposition by payment channel — each has its own conversion funnel</span>
+        </div>
+        <div class="cards-grid triple">
+
+            <!-- Cash Orders -->
+            <div class="metric-card l2-card">
+                <div class="card-header">
+                    <div><div class="card-name">Cash Orders</div></div>
+                    <div class="card-icon">💳</div>
+                </div>
+                <div class="card-formula">Cash Intents × Form Rate × Pay Rate</div>
+                <div class="card-value">1,400</div>
+                <div class="card-unit">/ month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">checkout</span> <span class="event-tag param">booking_type=cash</span></span>
+                        <span class="detail-value">Intents</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Intent → Form Submit</span>
+                        <span class="detail-value orange">~2.8%</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">cash_form_submit</span></span>
+                        <span class="detail-value">5,400</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Form → Order</span>
+                        <span class="detail-value green">25.9%</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">cash_order_submit</span></span>
+                        <span class="detail-value">1,400</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Total Orders</span></div>
+            </div>
+
+            <!-- Finance Orders -->
+            <div class="metric-card l2-card">
+                <div class="card-header">
+                    <div><div class="card-name">Finance Orders</div></div>
+                    <div class="card-icon">🏦</div>
+                </div>
+                <div class="card-formula">Finance Intents × Form Rate × Approval Rate</div>
+                <div class="card-value">10,000</div>
+                <div class="card-unit">/ month (largest channel)</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">checkout</span> <span class="event-tag param">booking_type=finance</span></span>
+                        <span class="detail-value">Intents</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">finance_form_submit</span></span>
+                        <span class="detail-value">Form</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Form → Order</span>
+                        <span class="detail-value">Conversion %</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">finance_order_submit</span></span>
+                        <span class="detail-value">10,000</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Total Orders</span></div>
+            </div>
+
+            <!-- BNPL Orders -->
+            <div class="metric-card l2-card">
+                <div class="card-header">
+                    <div><div class="card-name">BNPL Orders</div></div>
+                    <div class="card-icon">🔄</div>
+                </div>
+                <div class="card-formula">BNPL Intents × Provider Approval Rate</div>
+                <div class="card-value">~3,400</div>
+                <div class="card-unit">/ month (Tamara + Amwal + Tabby)</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">checkout</span> <span class="event-tag param">booking_type=tamara|tabby|amwal</span></span>
+                        <span class="detail-value">Intents</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Tamara orders</span>
+                        <span class="detail-value">~2,200</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Amwal orders</span>
+                        <span class="detail-value">~1,200</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Tabby orders</span>
+                        <span class="detail-value">TBD</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Total Orders</span></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Connector -->
+    <div class="connector-section">
+        <div class="connector-arrow">
+            <div class="connector-line"></div>
+            <div class="connector-chevron">▼</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ L3 METRICS ═══════════ -->
+    <section class="level-section animate-in delay-3">
+        <div class="level-label">
+            <span class="level-badge l3">L3</span>
+            <span class="level-title">Intent generation — how visitors become buyers with intent</span>
+        </div>
+        <div class="cards-grid double">
+
+            <!-- Book Car -->
+            <div class="metric-card l3-card">
+                <div class="card-header">
+                    <div><div class="card-name">Book Car</div></div>
+                    <div class="card-icon">📋</div>
+                </div>
+                <div class="card-formula">VDP Views × VDP-to-Book Rate</div>
+                <div class="card-value">148,000</div>
+                <div class="card-unit">bookings / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">book_car</span></span>
+                        <span class="detail-value">148K /mo</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">VDP → Book Rate</span>
+                        <span class="detail-value orange">148K / 5.76M = 2.6%</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Checkout Intents</span></div>
+            </div>
+
+            <!-- Checkout Intents -->
+            <div class="metric-card l3-card">
+                <div class="card-header">
+                    <div><div class="card-name">Checkout Intents</div></div>
+                    <div class="card-icon">🎯</div>
+                </div>
+                <div class="card-formula">Book Car × Book-to-Checkout Rate</div>
+                <div class="card-value">193,000</div>
+                <div class="card-unit">checkout starts / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">checkout</span> (all booking_types)</span>
+                        <span class="detail-value">193K /mo</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Book → Checkout Rate</span>
+                        <span class="detail-value green">193K / 148K ≈ 130%*</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label" style="font-size:11px">* >100% = some users checkout multiple times or switch payment type</span>
+                        <span></span>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 6px;">
+                        <div class="detail-row">
+                            <span class="detail-label"><span class="event-tag param">booking_type=cash</span></span>
+                            <span class="detail-value">Split A</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label"><span class="event-tag param">booking_type=finance</span></span>
+                            <span class="detail-value">Split B</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label"><span class="event-tag param">booking_type=tamara|tabby|amwal</span></span>
+                            <span class="detail-value">Split C</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Cash / Finance / BNPL funnels</span></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Connector -->
+    <div class="connector-section">
+        <div class="connector-arrow">
+            <div class="connector-line"></div>
+            <div class="connector-chevron">▼</div>
+        </div>
+    </div>
+
+    <!-- ═══════════ L4 METRICS ═══════════ -->
+    <section class="level-section animate-in delay-4">
+        <div class="level-label">
+            <span class="level-badge l4">L4</span>
+            <span class="level-title">Traffic & discovery — how people find and evaluate cars</span>
+        </div>
+        <div class="cards-grid quad">
+
+            <!-- VDP Views -->
+            <div class="metric-card l4-card">
+                <div class="card-header">
+                    <div><div class="card-name">VDP Views</div></div>
+                    <div class="card-icon">👁️</div>
+                </div>
+                <div class="card-formula">Search Clicks + Direct + Reco Clicks</div>
+                <div class="card-value">5,760,000</div>
+                <div class="card-unit">vehicle detail page views / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">car_view</span></span>
+                        <span class="detail-value">5.76M /mo</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">From search</span>
+                        <span class="detail-value"><span class="event-tag">product_click</span></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">From recommendations</span>
+                        <span class="detail-value">34.8K</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">From direct / ads / deep links</span>
+                        <span class="detail-value">remainder</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Book Car</span></div>
+            </div>
+
+            <!-- Search Interactions -->
+            <div class="metric-card l4-card">
+                <div class="card-header">
+                    <div><div class="card-name">Search Interactions</div></div>
+                    <div class="card-icon">🔍</div>
+                </div>
+                <div class="card-formula">Text Searches + Filter Searches</div>
+                <div class="card-value">8,600,000</div>
+                <div class="card-unit">search interactions / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">search</span></span>
+                        <span class="detail-value">2.66M</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">filter_search</span></span>
+                        <span class="detail-value">5.94M</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">browse_cars</span></span>
+                        <span class="detail-value">4.5M</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>VDP Views</span></div>
+            </div>
+
+            <!-- Unique Visitors -->
+            <div class="metric-card l4-card">
+                <div class="card-header">
+                    <div><div class="card-name">Unique Visitors</div></div>
+                    <div class="card-icon">👥</div>
+                </div>
+                <div class="card-formula">Unique users from session_start</div>
+                <div class="card-value">Unique Users</div>
+                <div class="card-unit">unique visitors / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">session_start</span> → unique users</span>
+                        <span class="detail-value">Filter in Mixpanel</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Visitors → Search Rate</span>
+                        <span class="detail-value">Computable</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>Search Interactions</span></div>
+            </div>
+
+            <!-- Recommendation Clicks -->
+            <div class="metric-card l4-card">
+                <div class="card-header">
+                    <div><div class="card-name">Recommendation Clicks</div></div>
+                    <div class="card-icon">✨</div>
+                </div>
+                <div class="card-formula">Reco Impressions × Reco CTR</div>
+                <div class="card-value">34,800</div>
+                <div class="card-unit">clicks / month</div>
+                <div class="card-detail">
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">recommendation_section_appeared</span></span>
+                        <span class="detail-value">57K</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><span class="event-tag">recommendation_car_clicked</span></span>
+                        <span class="detail-value">34.8K</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Reco CTR</span>
+                        <span class="detail-value green">34.8K / 57K = 61%</span>
+                    </div>
+                </div>
+                <div class="feeds-into">▲ Feeds into → <span>VDP Views</span></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══════════ ANALYSIS: NON-TREE EVENTS ═══════════ -->
+    <section class="analysis-section animate-in">
+        <h2>🔬 How to Analyze Non-Tree Events</h2>
+        <p class="subtitle">
+            These events don't directly feed any metric tree node today, but they may <strong>influence conversion rates</strong> between nodes.
+            Here's how to test whether they matter — and potentially promote them into the tree.
+        </p>
+
+        <div class="analysis-method">
+            <span class="method-number">1</span>
+            <div class="method-title">Cohort Comparison in Mixpanel</div>
+            <p class="method-desc">
+                Create two user cohorts: those who performed the event vs. those who didn't. Compare their conversion rate on the tree metric you care about.
+                If the "performed" cohort converts significantly higher, the event is a leading indicator.
+            </p>
+            <div class="method-example">Example: Does car_share affect book_car rate?
+
+Cohort A: Users who did  car_view → car_share → book_car
+Cohort B: Users who did  car_view → (no share) → book_car
+
+Compare: Book rate for Cohort A vs. Cohort B
+If A = 5.2% and B = 2.1% → car_share is a strong signal</div>
+        </div>
+
+        <div class="analysis-method">
+            <span class="method-number">2</span>
+            <div class="method-title">Funnel with Optional Step</div>
+            <p class="method-desc">
+                In Mixpanel Funnels, add the non-tree event as an <strong>optional middle step</strong> between two tree nodes.
+                Mixpanel will show you the conversion rate with and without that step — no code required.
+            </p>
+            <div class="method-example">Funnel setup in Mixpanel:
+
+Step 1: car_view
+Step 2 (optional): inspection_view   ← toggle "required" off
+Step 3: book_car
+
+Result: "Users who viewed inspection convert at X%
+         vs. Y% for those who skipped it"</div>
+        </div>
+
+        <div class="analysis-method">
+            <span class="method-number">3</span>
+            <div class="method-title">Correlation Scatter via Mixpanel Insights</div>
+            <p class="method-desc">
+                Use Mixpanel's Insights report to plot the non-tree event frequency against conversion rate over time.
+                If weeks with higher <code>add_favorite</code> volume also show higher <code>book_car</code> rate — there's correlation worth investigating.
+            </p>
+            <div class="method-example">Insights report setup:
+
+Metric A: count of add_favorite (weekly)
+Metric B: book_car / car_view ratio (weekly)
+
+Chart: Line overlay → look for co-movement</div>
+        </div>
+
+        <div class="analysis-method">
+            <span class="method-number">4</span>
+            <div class="method-title">Promotion Rule: When to Add to the Tree</div>
+            <p class="method-desc">
+                If a non-tree event shows a <strong>consistent, statistically significant lift</strong> (not just correlation),
+                promote it into the tree as a deterministic node. The formula becomes explicit:
+            </p>
+            <div class="method-example">Before: VDP-to-Book Rate = book_car / car_view = 2.6%
+
+After (if inspection_view proves causal):
+  VDP-to-Book Rate =
+    (Views with Inspection × High Rate) +
+    (Views without Inspection × Low Rate)
+
+New tree node: Inspection View Rate = inspection_view / car_view</div>
+        </div>
+
+        <!-- Candidate Events to Test -->
+        <h3 style="font-size:16px; font-weight:600; margin-top:32px; margin-bottom:16px; color:var(--text-primary);">
+            Candidate Events to Test Against <code style="color:var(--l3-color)">car_view → book_car</code> Conversion
+        </h3>
+
+        <div class="candidate-events">
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">inspection_view</div>
+                    <div class="candidate-hypothesis">Does seeing the inspection report increase booking confidence?</div>
+                </div>
+                <div class="candidate-volume">855K /mo</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">car_share</div>
+                    <div class="candidate-hypothesis">Does sharing indicate high intent or bring back a second decision-maker?</div>
+                </div>
+                <div class="candidate-volume">43.8K /mo</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">add_favorite</div>
+                    <div class="candidate-hypothesis">Does favoriting signal a shortlist behavior that leads to conversion?</div>
+                </div>
+                <div class="candidate-volume">126K /mo</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">image_view</div>
+                    <div class="candidate-hypothesis">Does deeper gallery engagement (multiple photos) correlate with booking?</div>
+                </div>
+                <div class="candidate-volume">40.5K /mo</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">360_view</div>
+                    <div class="candidate-hypothesis">Does using 360° view build enough confidence to book?</div>
+                </div>
+                <div class="candidate-volume">6.9K /mo</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">usp_view</div>
+                    <div class="candidate-hypothesis">Does viewing trust badges (warranty, return policy) lift conversion?</div>
+                </div>
+                <div class="candidate-volume">—</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">online_contact</div>
+                    <div class="candidate-hypothesis">Does initiating a phone/WhatsApp call lead to higher conversion?</div>
+                </div>
+                <div class="candidate-volume">—</div>
+            </div>
+            <div class="candidate-event">
+                <div>
+                    <div class="candidate-name">tamara_widget_click</div>
+                    <div class="candidate-hypothesis">Does engaging with BNPL widget increase BNPL checkout intent?</div>
+                </div>
+                <div class="candidate-volume">—</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════ INITIATIVES ═══════════ -->
+    <section class="initiative-section animate-in">
+        <h2>Hypothesis-Based Initiatives</h2>
+        <p class="subtitle">Each initiative is a bet attached to a specific deterministic node: "We believe [action] will move [metric] because [reasoning]."</p>
+
+        <div class="initiative-card">
+            <div class="initiative-target l3">L3</div>
+            <div>
+                <div class="initiative-name">Simplified Cash Checkout</div>
+                <div class="initiative-hypothesis">"We believe reducing cash form fields will increase Cash Checkout → Form Submit rate (currently ~2.8%) because the 97% drop-off suggests excessive friction at the information collection step."</div>
+            </div>
+            <div class="initiative-impact">↑ Cash Form Rate</div>
+        </div>
+
+        <div class="initiative-card">
+            <div class="initiative-target l3">L3</div>
+            <div>
+                <div class="initiative-name">VDP Content Enrichment (Photos, Video, 360°)</div>
+                <div class="initiative-hypothesis">"We believe richer VDP content will lift VDP → Book rate (currently 2.6%) because 855K/mo already view inspections — visual confidence reduces hesitation before booking."</div>
+            </div>
+            <div class="initiative-impact">↑ VDP→Book Rate</div>
+        </div>
+
+        <div class="initiative-card">
+            <div class="initiative-target l2">L2</div>
+            <div>
+                <div class="initiative-name">Finance Form Pre-population</div>
+                <div class="initiative-hypothesis">"We believe auto-filling known data in the finance form will increase finance_form_submit → finance_order_submit conversion because manual entry is a known friction point in finance applications."</div>
+            </div>
+            <div class="initiative-impact">↑ Finance Conversion</div>
+        </div>
+
+        <div class="initiative-card">
+            <div class="initiative-target l2">L2</div>
+            <div>
+                <div class="initiative-name">BNPL Provider Expansion / Better Exposure</div>
+                <div class="initiative-hypothesis">"We believe more prominent BNPL exposure on VDP will increase BNPL checkout intents because tamara_widget_click engagement is currently under-measured — indicating potential under-exposure."</div>
+            </div>
+            <div class="initiative-impact">↑ BNPL Orders</div>
+        </div>
+
+        <div class="initiative-card">
+            <div class="initiative-target l4">L4</div>
+            <div>
+                <div class="initiative-name">Search & Filter Optimization / AI Matching</div>
+                <div class="initiative-hypothesis">"We believe smarter search matching will increase Search → VDP click rate because customers will find relevant cars faster, reducing zero-result searches and irrelevant browsing."</div>
+            </div>
+            <div class="initiative-impact">↑ Search→VDP Rate</div>
+        </div>
+
+        <div class="initiative-card">
+            <div class="initiative-target l1">L1</div>
+            <div>
+                <div class="initiative-name">Inventory Mix Optimization (AOV)</div>
+                <div class="initiative-hypothesis">"We believe optimizing inventory mix toward higher-value, in-demand segments will increase AOV without reducing order volume because price competitiveness analysis shows margin in mid-range segments."</div>
+            </div>
+            <div class="initiative-impact">↑ AOV</div>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Syarah Deterministic Metric Tree · Built using <a href="https://mixpanel.com/content/messy-middle-value-architecture/" target="_blank">Mixpanel Value Architecture</a> framework</p>
+        <p style="margin-top:6px;">Every node = mathematical decomposition · Initiatives = hypothesis-based bets · Updated April 2026</p>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syarah · Total Monthly Revenue Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-page: #fafbfc;
+    --bg-card: #ffffff;
+    --bg-soft: #f4f6f8;
+    --border: #e7eaed;
+    --border-strong: #d6dade;
+    --text-primary: #0b1220;
+    --text-secondary: #4b5565;
+    --text-muted: #8a93a3;
+    --connector: #c9d1da;
+
+    --l1: #059669;       --l1-soft: #ecfdf5;   --l1-ink: #064e3b;
+    --demand: #2563eb;   --demand-soft: #eff6ff; --demand-ink: #1e3a8a;
+    --value: #7c3aed;    --value-soft: #f5f3ff; --value-ink: #4c1d95;
+    --supply: #d97706;   --supply-soft: #fffbeb; --supply-ink: #78350f;
+    --integrity: #475569; --integrity-soft: #f1f5f9; --integrity-ink: #1e293b;
+    --loop: #0891b2;     --loop-soft: #ecfeff;  --loop-ink: #164e63;
+    --returns: #e11d48;  --returns-soft: #fff1f2; --returns-ink: #881337;
+
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 8px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.08), 0 24px 56px rgba(15, 23, 42, 0.06);
+
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 22px;
+
+    --team-sales: #ea580c;
+    --team-marketing: #db2777;
+    --team-seo: #0d9488;
+    --team-shopping: #2563eb;
+    --team-content: #7c3aed;
+    --team-purchasing: #d97706;
+    --team-warehouse: #92400e;
+    --team-workshop: #dc2626;
+    --team-logistics: #0891b2;
+    --team-operations: #4f46e5;
+    --team-cs: #059669;
+    --team-rw: #e11d48;
+    --team-financing: #6d28d9;
+    --team-accounting: #475569;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-page);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.18) 1px, transparent 0);
+    background-size: 20px 20px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  /* ===== HEADER ===== */
+  .page-header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(5, 150, 105, 0.08);
+    border: 1px solid rgba(5, 150, 105, 0.18);
+    color: var(--l1-ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--l1);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+  }
+  .page-header h1 {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .page-header h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--l1) 0%, #14b8a6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 16px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* ===== TREE TOP (L1 + 3 L2) ===== */
+  .tree-top {
+    position: relative;
+    margin-bottom: 56px;
+  }
+  .connectors {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .connectors path {
+    fill: none;
+    stroke: var(--connector);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .connectors path.dashed {
+    stroke-dasharray: 4 5;
+  }
+
+  .l1-stage {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 64px;
+    position: relative;
+    z-index: 1;
+  }
+  .l1-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border: 1px solid #a7f3d0;
+    border-radius: var(--r-xl);
+    padding: 28px 40px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    min-width: 460px;
+    position: relative;
+    overflow: hidden;
+  }
+  .l1-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--l1), #14b8a6, var(--l1));
+  }
+  .l1-card .icon {
+    font-size: 36px;
+    margin-bottom: 6px;
+  }
+  .l1-card h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--l1-ink);
+    margin-bottom: 8px;
+  }
+  .l1-card .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: rgba(5, 150, 105, 0.06);
+    padding: 6px 14px;
+    border-radius: var(--r-sm);
+    display: inline-block;
+  }
+
+  .tier-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tier-pill.l1 { background: rgba(5, 150, 105, 0.1); color: var(--l1-ink); }
+  .tier-pill.l2-demand { background: rgba(37, 99, 235, 0.1); color: var(--demand-ink); }
+  .tier-pill.l2-value { background: rgba(124, 58, 237, 0.1); color: var(--value-ink); }
+  .tier-pill.l2-supply { background: rgba(217, 119, 6, 0.1); color: var(--supply-ink); }
+  .tier-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .l2-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .l2-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .l2-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .l2-card.demand { border-top: 3px solid var(--demand); }
+  .l2-card.value { border-top: 3px solid var(--value); }
+  .l2-card.supply { border-top: 3px solid var(--supply); }
+  .l2-card .icon {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .l2-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+  }
+  .l2-card .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .l2-card .gates-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: var(--supply-ink);
+    background: var(--supply-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px dashed var(--supply);
+  }
+
+  /* ===== BRANCHES GRID ===== */
+  .branches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .branch {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .branch-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .branch-header::before {
+    content: "";
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+  }
+  .branch.demand .branch-header::before { background: var(--demand); }
+  .branch.value .branch-header::before { background: var(--value); }
+  .branch.supply .branch-header::before { background: var(--supply); }
+  .branch.demand .branch-header { color: var(--demand-ink); }
+  .branch.value .branch-header { color: var(--value-ink); }
+  .branch.supply .branch-header { color: var(--supply-ink); }
+
+  /* ===== L3 CARD ===== */
+  .l3-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow 0.2s ease;
+  }
+  .l3-card:hover { box-shadow: var(--shadow-sm); }
+  .l3-head {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .l3-head h4 {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    margin-bottom: 4px;
+  }
+  .l3-head .formula-inline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .l3-head .formula-inline.returns { color: var(--returns); }
+  .l3-tag {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .l3-tag.demand { background: var(--demand-soft); color: var(--demand-ink); }
+  .l3-tag.value { background: var(--value-soft); color: var(--value-ink); }
+  .l3-tag.supply { background: var(--supply-soft); color: var(--supply-ink); }
+  .l3-tag.returns { background: var(--returns-soft); color: var(--returns-ink); }
+
+  .leaves {
+    padding: 8px;
+    display: grid;
+    gap: 4px;
+  }
+  .leaves.two-col { grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  .leaf {
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    transition: background 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .leaf:hover { background: var(--bg-soft); }
+  .leaf-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .leaf-target {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .leaf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  /* L5 nested */
+  .leaf.has-nested { padding-bottom: 4px; }
+  .nested-leaves {
+    margin-top: 4px;
+    padding-left: 14px;
+    border-left: 2px dotted var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nested-leaf {
+    padding: 6px 10px;
+    border-radius: var(--r-sm);
+    background: var(--bg-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .nested-leaf .leaf-name { font-size: 11.5px; font-weight: 500; }
+
+  /* ===== TEAM CHIPS ===== */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .chip::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--chip-color, var(--text-muted));
+    flex-shrink: 0;
+  }
+  .chip.sales { --chip-color: var(--team-sales); }
+  .chip.marketing { --chip-color: var(--team-marketing); }
+  .chip.seo { --chip-color: var(--team-seo); }
+  .chip.shopping { --chip-color: var(--team-shopping); }
+  .chip.content { --chip-color: var(--team-content); }
+  .chip.purchasing { --chip-color: var(--team-purchasing); }
+  .chip.warehouse { --chip-color: var(--team-warehouse); }
+  .chip.workshop { --chip-color: var(--team-workshop); }
+  .chip.logistics { --chip-color: var(--team-logistics); }
+  .chip.operations { --chip-color: var(--team-operations); }
+  .chip.cs { --chip-color: var(--team-cs); }
+  .chip.rw { --chip-color: var(--team-rw); }
+  .chip.financing { --chip-color: var(--team-financing); }
+  .chip.accounting { --chip-color: var(--team-accounting); }
+
+  /* ===== SIDE CARDS ===== */
+  .side-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .side-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+  }
+  .side-card.integrity { border-left: 3px solid var(--integrity); }
+  .side-card.loop { border-left: 3px solid var(--loop); }
+  .side-card .side-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .side-card.integrity .side-label { color: var(--integrity-ink); }
+  .side-card.loop .side-label { color: var(--loop-ink); }
+  .side-card h4 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+  .side-card .side-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+  .side-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+  }
+  .side-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg-soft);
+    border-radius: var(--r-sm);
+    font-size: 12.5px;
+  }
+  .side-list .target {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ===== LEGEND ===== */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .legend-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .legend-group strong {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .legend-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .legend-key::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--legend-color, var(--text-muted));
+  }
+  .legend-key.k-l1 { --legend-color: var(--l1); color: var(--l1-ink); }
+  .legend-key.k-demand { --legend-color: var(--demand); color: var(--demand-ink); }
+  .legend-key.k-value { --legend-color: var(--value); color: var(--value-ink); }
+  .legend-key.k-supply { --legend-color: var(--supply); color: var(--supply-ink); }
+  .legend-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .legend-line .line {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    border-top: 1.6px solid var(--text-secondary);
+  }
+  .legend-line .line.dashed {
+    border-top-style: dashed;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1100px) {
+    .l2-row, .branches { grid-template-columns: 1fr; }
+    .side-cards { grid-template-columns: 1fr; }
+    .l1-card { min-width: auto; width: 100%; }
+    .leaves.two-col { grid-template-columns: 1fr; }
+    .connectors { display: none; }
+  }
+  @media (max-width: 640px) {
+    .page { padding: 32px 18px 64px; }
+    .page-header h1 { font-size: 30px; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: white; background-image: none; }
+    .l3-card, .side-card, .l1-card, .l2-card, .legend {
+      box-shadow: none !important;
+      break-inside: avoid;
+    }
+    .connectors { display: none; }
+    .branches { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-header">
+    <svg width="120" height="32" viewBox="0 0 120 32" style="margin-bottom:12px;">
+      <text x="0" y="24" font-family="Inter, sans-serif" font-weight="800" font-size="24" fill="#059669">syarah</text>
+    </svg>
+    <span class="eyebrow">North Star · Monthly</span>
+    <h1>Syarah <em>Total Monthly Revenue</em> Tree</h1>
+    <p>Every team's metrics, multiplied into a single number. Read top-down: North Star → multipliers → drivers → operational levers.</p>
+  </header>
+
+  <!-- ===== TREE TOP ===== -->
+  <section class="tree-top">
+    <svg class="connectors" id="connectors"></svg>
+
+    <div class="l1-stage">
+      <div class="l1-card" id="l1-card">
+        <div class="tier-pill l1">L1 · North Star</div>
+        <div class="icon">💎</div>
+        <h2>Total Monthly Revenue</h2>
+        <div class="formula">= AOV × Total Monthly Retained Orders</div>
+      </div>
+    </div>
+
+    <div class="l2-row">
+      <div class="l2-card value" id="l2-value">
+        <div class="tier-pill l2-value">L2 · Value</div>
+        <div class="icon">💵</div>
+        <h3>AOV</h3>
+        <div class="formula">= Post Price + VAS</div>
+      </div>
+      <div class="l2-card demand" id="l2-demand">
+        <div class="tier-pill l2-demand">L2 · Volume</div>
+        <div class="icon">📦</div>
+        <h3>Total Monthly Retained Orders</h3>
+        <div class="formula">= Retention Rate × Total Monthly Completed Orders</div>
+      </div>
+      <div class="l2-card supply" id="l2-supply">
+        <div class="tier-pill l2-supply">L2 · Supply</div>
+        <div class="icon">🚗</div>
+        <h3>Number of Listings</h3>
+        <div class="formula">= New Cars + Used Cars</div>
+        <span class="gates-tag">Gates Shopping CR ↗</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BRANCHES (DRILL-DOWNS) ===== -->
+  <section class="branches">
+
+    <!-- ===== VOLUME BRANCH (Retained Orders) ===== -->
+    <article class="branch demand">
+      <div class="branch-header">Volume Drivers (Retained Orders)</div>
+
+      <!-- Retention Rate -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L3 · Multiplier</span>
+          <h4>Retention Rate</h4>
+          <span class="formula-inline mono">= 1 − (Returned Orders / Completed Orders)</span>
+        </div>
+        <div class="leaves two-col">
+          <div class="leaf">
+            <span class="leaf-name">Inspection Accuracy</span>
+            <span class="leaf-target">≥ 95%</span>
+            <div class="leaf-chips"><span class="chip content">Content</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">PDI Inspection Score</span>
+            <span class="leaf-target">Pre-delivery check</span>
+            <div class="leaf-chips"><span class="chip warehouse">Warehouse</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Monthly Completed Orders -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L3 · Driver</span>
+          <h4>Total Monthly Completed Orders</h4>
+          <span class="formula-inline mono">= Order Completion CR × Potential Monthly Orders</span>
+        </div>
+      </div>
+
+      <!-- Order Completion CR -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L4 · Driver</span>
+          <h4>Order Completion Conversion Rate</h4>
+          <span class="formula-inline mono">% of orders reaching delivery</span>
+        </div>
+        <div class="leaves two-col">
+          <div class="leaf">
+            <span class="leaf-name">Order Transparency</span>
+            <span class="leaf-target">Clear status updates</span>
+            <div class="leaf-chips"><span class="chip sales">Sales</span><span class="chip operations">Operations</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Car Availability Rate</span>
+            <span class="leaf-target">In-stock at order time</span>
+            <div class="leaf-chips"><span class="chip purchasing">Purchasing</span><span class="chip warehouse">Warehouse</span></div>
+          </div>
+          <div class="leaf has-nested">
+            <span class="leaf-name">Order-to-Delivery Time</span>
+            <span class="leaf-target">End-to-end SLA</span>
+            <div class="leaf-chips"><span class="chip operations">Operations</span></div>
+            <div class="nested-leaves">
+              <div class="nested-leaf">
+                <span class="leaf-name">Inspection Time</span>
+                <span class="leaf-target mono">Content</span>
+              </div>
+              <div class="nested-leaf">
+                <span class="leaf-name">Photography Time</span>
+                <span class="leaf-target mono">Content</span>
+              </div>
+              <div class="nested-leaf">
+                <span class="leaf-name">Workshop Turnover Time</span>
+                <span class="leaf-target mono">Workshop</span>
+              </div>
+              <div class="nested-leaf">
+                <span class="leaf-name">Delivery Time</span>
+                <span class="leaf-target mono">Logistics</span>
+              </div>
+            </div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Financing Approval Rate</span>
+            <span class="leaf-target">% applications approved</span>
+            <div class="leaf-chips"><span class="chip financing">Financing</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workshop sub-drivers -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L5 · Sub-driver</span>
+          <h4>Workshop Turnover Time Drivers</h4>
+          <span class="formula-inline mono">Sub-factors of workshop cycle</span>
+        </div>
+        <div class="leaves two-col">
+          <div class="leaf">
+            <span class="leaf-name">Rework Rate</span>
+            <span class="leaf-target">≤ 5%</span>
+            <div class="leaf-chips"><span class="chip workshop">Workshop</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Spare Parts Availability</span>
+            <span class="leaf-target">In-stock rate</span>
+            <div class="leaf-chips"><span class="chip purchasing">Purchasing</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Potential Monthly Orders -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L4 · Driver</span>
+          <h4>Potential Monthly Orders (Shopping)</h4>
+          <span class="formula-inline mono">= Sessions × Session-to-Order CR</span>
+        </div>
+      </div>
+
+      <!-- Sessions -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L5 · Driver</span>
+          <h4>Sessions</h4>
+          <span class="formula-inline mono">= Retention + Affiliate + Referral + Paid + Organic</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf">
+            <span class="leaf-name">Retention &amp; Engagement</span>
+            <span class="leaf-target">Returning users · re-engagement</span>
+            <div class="leaf-chips"><span class="chip marketing">Marketing</span><span class="chip cs">Customer Service</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Affiliate</span>
+            <span class="leaf-target">Partner referrals</span>
+            <div class="leaf-chips"><span class="chip marketing">Marketing</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Referral</span>
+            <span class="leaf-target">Word-of-mouth · program</span>
+            <div class="leaf-chips"><span class="chip marketing">Marketing</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Paid</span>
+            <span class="leaf-target">CAC · ROAS · LTV/CAC</span>
+            <div class="leaf-chips"><span class="chip marketing">Marketing</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Organic</span>
+            <span class="leaf-target">SEO · brand search</span>
+            <div class="leaf-chips"><span class="chip seo">SEO</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session to Order CR -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L5 · Driver</span>
+          <h4>Session-to-Order CR</h4>
+          <span class="formula-inline mono">Funnel: Session → View → Book → Checkout → Submit → Order</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf">
+            <span class="leaf-name">App Sessions → Car Views CR</span>
+            <span class="leaf-target">Browse engagement</span>
+            <div class="leaf-chips"><span class="chip shopping">Shopping</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Car Views → Car Booking CR</span>
+            <span class="leaf-target">Intent signal</span>
+            <div class="leaf-chips"><span class="chip shopping">Shopping</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Car Booking → Checkout CR</span>
+            <span class="leaf-target">Commitment step</span>
+            <div class="leaf-chips"><span class="chip shopping">Shopping</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Checkout → Form Submit CR</span>
+            <span class="leaf-target">Form drop-off</span>
+            <div class="leaf-chips"><span class="chip shopping">Shopping</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Form Submit → Completed Orders CR</span>
+            <span class="leaf-target">Payment success</span>
+            <div class="leaf-chips"><span class="chip shopping">Shopping</span><span class="chip sales">Sales</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dealer Source sub-driver -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag demand">L6 · Sub-driver</span>
+          <h4>Car Availability Drivers</h4>
+          <span class="formula-inline mono">Source of vehicle availability</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf">
+            <span class="leaf-name">Dealer Source / Vehicle</span>
+            <span class="leaf-target">Consignment pipeline</span>
+            <div class="leaf-chips"><span class="chip purchasing">Purchasing</span><span class="chip content">Content</span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+    <!-- ===== VALUE BRANCH (AOV) ===== -->
+    <article class="branch value">
+      <div class="branch-header">Value per Order (AOV)</div>
+
+      <!-- Post Price -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag value">L3 · Driver</span>
+          <h4>Post Price</h4>
+          <span class="formula-inline mono">= Σ (mix% × segment price) − discount</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf">
+            <span class="leaf-name">AOV Mix</span>
+            <span class="leaf-target">body / brand tier / age band</span>
+            <div class="leaf-chips"><span class="chip purchasing">Purchasing</span><span class="chip content">Content</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">List → Sold Discount %</span>
+            <span class="leaf-target">Pricing realization</span>
+            <div class="leaf-chips"><span class="chip sales">Sales</span><span class="chip purchasing">Purchasing</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VAS (Value-Add Services) -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag value">L3 · Driver</span>
+          <h4>VAS (Value-Add Services)</h4>
+          <span class="formula-inline mono">= Accessories + Warranty + Oil Coupons</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf">
+            <span class="leaf-name">Accessories Attach Rate × Price</span>
+            <span class="leaf-target">attach orders / car orders</span>
+            <div class="leaf-chips"><span class="chip sales">Sales</span><span class="chip purchasing">Purchasing</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Warranty Attach Rate × Plan Price</span>
+            <span class="leaf-target">% orders with plan</span>
+            <div class="leaf-chips"><span class="chip sales">Sales</span><span class="chip rw">R &amp; W</span></div>
+          </div>
+          <div class="leaf">
+            <span class="leaf-name">Oil Coupons Attach Rate × Price</span>
+            <span class="leaf-target">% orders with coupon</span>
+            <div class="leaf-chips"><span class="chip sales">Sales</span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== SUPPLY BRANCH ===== -->
+    <article class="branch supply">
+      <div class="branch-header">Supply (Number of Listings)</div>
+
+      <!-- New Cars -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag supply">L3 · Driver</span>
+          <h4>New Cars</h4>
+          <span class="formula-inline mono">Dealer &amp; owned new inventory</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf has-nested">
+            <span class="leaf-name">New Cars Listed</span>
+            <span class="leaf-target">Published on platform</span>
+            <div class="leaf-chips"><span class="chip content">Content</span><span class="chip purchasing">Purchasing</span></div>
+            <div class="nested-leaves">
+              <div class="nested-leaf">
+                <span class="leaf-name">New Trims Images</span>
+                <span class="leaf-target mono">Photography</span>
+              </div>
+              <div class="nested-leaf">
+                <span class="leaf-name">Specs Templates Created</span>
+                <span class="leaf-target mono">Content</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Used Cars -->
+      <div class="l3-card">
+        <div class="l3-head">
+          <span class="l3-tag supply">L3 · Driver</span>
+          <h4>Used Cars</h4>
+          <span class="formula-inline mono">Purchased vehicles pipeline</span>
+        </div>
+        <div class="leaves">
+          <div class="leaf has-nested">
+            <span class="leaf-name">Purchased Vehicles</span>
+            <span class="leaf-target">Sourced &amp; inspected</span>
+            <div class="leaf-chips"><span class="chip purchasing">Purchasing</span><span class="chip content">Content</span></div>
+            <div class="nested-leaves">
+              <div class="nested-leaf">
+                <span class="leaf-name">Individual</span>
+                <span class="leaf-target mono">C2B channel</span>
+              </div>
+              <div class="nested-leaf">
+                <span class="leaf-name">Fleet</span>
+                <span class="leaf-target mono">B2B channel</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== SIDE CARDS ===== -->
+  <section class="side-cards">
+    <div class="side-card integrity">
+      <div class="side-label">⚖ Quality Gate</div>
+      <h4>Revenue Integrity</h4>
+      <p class="side-sub">Not a multiplier. A guarantee that what we report matches what we collected. Connected to L1 with a dashed line.</p>
+      <ul class="side-list">
+        <li><span>Invoice Accuracy</span><span class="target">≥ 99%</span></li>
+        <li><span>VAT Compliance</span><span class="target">100%</span></li>
+        <li><span>Reconciliation Accuracy</span><span class="target">≥ 99%</span></li>
+      </ul>
+      <div style="margin-top:12px;"><span class="chip accounting">Accounting</span></div>
+    </div>
+
+    <div class="side-card loop">
+      <div class="side-label">↻ Feedback Loop</div>
+      <h4>Retention &amp; Referrals</h4>
+      <p class="side-sub">Compound interest of revenue. Every happy customer increases the next month's Sessions for free.</p>
+      <ul class="side-list">
+        <li><span>Repeat Purchase Rate</span><span class="target">accessories · next car</span></li>
+        <li><span>NPS / Post-Delivery CSAT</span><span class="target">≥ 70</span></li>
+        <li><span>Referral Sessions Generated</span><span class="target">→ Sessions</span></li>
+      </ul>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="chip marketing">Marketing</span>
+        <span class="chip cs">Customer Service</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LEGEND ===== -->
+  <footer class="legend">
+    <div class="legend-group">
+      <strong>Tiers</strong>
+      <span class="legend-key k-l1">L1 North Star</span>
+      <span class="legend-key k-demand">L2 Volume</span>
+      <span class="legend-key k-value">L2 Value</span>
+      <span class="legend-key k-supply">L2 Supply</span>
+    </div>
+    <div class="legend-group">
+      <strong>Connectors</strong>
+      <span class="legend-line"><span class="line"></span> multiplicative</span>
+      <span class="legend-line"><span class="line dashed"></span> gating · feedback · deduction</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // SVG connectors: L1 → 3× L2
+  function drawConnectors() {
+    const svg = document.getElementById('connectors');
+    const stage = document.querySelector('.tree-top');
+    const l1 = document.getElementById('l1-card');
+    const targets = [
+      { el: document.getElementById('l2-demand'), dashed: false },
+      { el: document.getElementById('l2-value'), dashed: false },
+      { el: document.getElementById('l2-supply'), dashed: true },  // gating relationship
+    ];
+    if (!svg || !stage || !l1) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+    svg.setAttribute('width', stageRect.width);
+    svg.setAttribute('height', stageRect.height);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const l1Rect = l1.getBoundingClientRect();
+    const startX = l1Rect.left + l1Rect.width / 2 - stageRect.left;
+    const startY = l1Rect.bottom - stageRect.top;
+
+    targets.forEach(({ el, dashed }) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const endX = r.left + r.width / 2 - stageRect.left;
+      const endY = r.top - stageRect.top;
+      const dy = endY - startY;
+      const c1y = startY + dy * 0.55;
+      const c2y = startY + dy * 0.45;
+      const d = `M ${startX} ${startY} C ${startX} ${c1y}, ${endX} ${c2y}, ${endX} ${endY}`;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      if (dashed) path.setAttribute('class', 'dashed');
+      svg.appendChild(path);
+    });
+  }
+
+  let raf;
+  function scheduleRedraw() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(drawConnectors);
+  }
+
+  window.addEventListener('load', drawConnectors);
+  window.addEventListener('resize', scheduleRedraw);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(drawConnectors);
+  }
+</script>
+
+</body>
+</html>

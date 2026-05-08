@@ -1,0 +1,234 @@
+.price-step {
+  padding: 16px 0;
+}
+
+/* Celebration header */
+.price-step__celebration {
+  text-align: center;
+  margin-bottom: 24px;
+  animation: slideUp 0.4s ease forwards;
+}
+
+.celebration-emoji {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 8px;
+  animation: pulse 1.5s ease infinite;
+}
+
+.price-step .step-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.price-step .step-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* Car Summary */
+.car-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  animation: slideUp 0.4s ease 0.1s both;
+}
+
+.car-summary-card__icon {
+  font-size: 1.2rem;
+}
+
+.car-summary-card__text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Price Card */
+.price-card {
+  background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+  animation: slideUp 0.5s ease 0.2s both;
+}
+
+.price-card__label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #065F46;
+  margin-bottom: 12px;
+}
+
+.price-card__range {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.price-card__currency {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #047857;
+}
+
+.price-card__amount {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #065F46;
+  letter-spacing: -0.5px;
+}
+
+.price-card__note {
+  font-size: 0.8rem;
+  color: #047857;
+  opacity: 0.8;
+}
+
+/* Trade-In Card */
+.trade-in-card {
+  background: var(--bg-white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+  animation: slideUp 0.5s ease 0.3s both;
+}
+
+.trade-in-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.trade-in-card__icon {
+  font-size: 1.2rem;
+}
+
+.trade-in-card__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.trade-in-card__target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+
+.trade-in-card__car-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.trade-in-card__car-price {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.trade-in-card__divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 16px;
+}
+
+/* Breakdown */
+.trade-in-card__breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.breakdown-row--subtract span:last-child {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.breakdown-row--total {
+  padding-top: 10px;
+  border-top: 2px dashed var(--border);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.breakdown-row--total span:last-child {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Actions */
+.price-step .step-actions {
+  padding-top: 8px;
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.5s ease 0.4s both;
+}
+
+.price-step .back-link {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.price-step .back-link:hover {
+  color: var(--primary);
+}
+
+@media (min-width: 480px) {
+  .price-card__amount {
+    font-size: 2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .price-step .step-title {
+    font-size: 1.75rem;
+  }
+
+  .celebration-emoji {
+    font-size: 3rem;
+  }
+
+  .price-card {
+    padding: 36px 32px;
+  }
+
+  .price-card__amount {
+    font-size: 2.25rem;
+  }
+}

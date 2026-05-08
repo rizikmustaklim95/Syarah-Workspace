@@ -1,0 +1,103 @@
+.how-it-works {
+  padding: 3rem 1rem;
+  background: #F8F9FB;
+}
+
+.how-it-works-title {
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  margin: 0 0 2.5rem;
+}
+
+.how-it-works-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.how-step-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s;
+}
+
+.how-step-card:hover {
+  transform: translateY(-4px);
+}
+
+.how-step-connector {
+  display: none;
+}
+
+.how-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #0D0DB5;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.how-step-icon {
+  display: block;
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.how-step-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 0.5rem;
+}
+
+.how-step-desc {
+  font-size: 0.9rem;
+  color: #666;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Desktop: horizontal row with connectors */
+@media (min-width: 768px) {
+  .how-it-works {
+    padding: 4rem 2rem;
+  }
+
+  .how-it-works-title {
+    font-size: 2rem;
+  }
+
+  .how-it-works-steps {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .how-step-connector {
+    display: block;
+    position: absolute;
+    top: 2.5rem;
+    inset-inline-start: calc(100% - 0.5rem);
+    width: calc(100% - 3rem);
+    height: 2px;
+    background: #E7E7F8;
+    z-index: 0;
+  }
+
+  .how-step-card:last-child .how-step-connector {
+    display: none;
+  }
+}

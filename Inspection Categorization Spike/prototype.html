@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype — Individual Pre-Purchase: Category & Maintenance Cost</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --ink: #1a1f29;
+    --muted: #6b7385;
+    --line: #e6e8ee;
+    --accent: #1f6feb;
+    --accent-soft: #e8f0fe;
+    --new: #ff7a00;
+    --new-soft: #fff4e6;
+    --green: #1f9b56;
+    --green-soft: #e6f4ec;
+    --red: #d83a52;
+    --red-soft: #fde9ec;
+    --yellow: #d99c00;
+    --yellow-soft: #fdf3da;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header.top {
+    background: #0f172a;
+    color: #fff;
+    padding: 22px 32px;
+  }
+  header.top h1 {
+    margin: 0 0 6px 0;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  header.top p {
+    margin: 0;
+    color: #b6bccd;
+    font-size: 14px;
+  }
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--new-soft);
+    color: var(--new);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .legend.dot::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%; background: var(--new);
+  }
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 32px 80px;
+  }
+  section.block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  section.block > h2 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+  }
+  section.block > p.sub {
+    margin: 0 0 24px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  /* Ta7akum admin mock */
+  .ta7akum-window {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .ta7akum-titlebar {
+    background: #20283a;
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ta7akum-titlebar .dots {
+    display: flex; gap: 6px;
+  }
+  .ta7akum-titlebar .dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #4b556b;
+  }
+  .ta7akum-titlebar .url {
+    background: #2c3548;
+    color: #b6bccd;
+    border-radius: 4px;
+    padding: 3px 10px;
+    flex: 1;
+    margin-left: 12px;
+    font-family: 'SFMono-Regular', Menlo, monospace;
+    font-size: 11px;
+  }
+  .ta7akum-content {
+    background: #fff;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 540px;
+  }
+  .ta7akum-sidebar {
+    background: #f8f9fb;
+    border-right: 1px solid var(--line);
+    padding: 16px 0;
+  }
+  .ta7akum-sidebar .section-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 16px 4px;
+  }
+  .ta7akum-sidebar a {
+    display: block;
+    padding: 7px 16px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+  }
+  .ta7akum-sidebar a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+  .ta7akum-main {
+    padding: 24px 28px;
+  }
+  .crumbs {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .ta7akum-h {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .ta7akum-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+  }
+  .config-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+    background: #fff;
+  }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 24px;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row.is-new {
+    background: var(--new-soft);
+    margin: 0 -12px;
+    padding: 14px 12px;
+    border-radius: 6px;
+    border-bottom: 0;
+    border-left: 3px solid var(--new);
+    margin-bottom: 6px;
+  }
+  .row .field-name {
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row .field-desc {
+    color: var(--muted);
+    font-size: 12.5px;
+    max-width: 540px;
+  }
+  /* iOS-style toggle */
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    background: #cdd2dd;
+    border-radius: 13px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 22px; height: 22px;
+    background: #fff;
+    border-radius: 50%;
+    transition: left 0.2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .toggle.on { background: var(--green); }
+  .toggle.on::after { left: 20px; }
+  .save-bar {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  button.btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button.btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  /* ----- Mobile mockups ----- */
+  .mobiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .phone-col h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .phone-col h3 .label {
+    background: #f0f2f6;
+    color: var(--ink);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: 6px;
+    font-size: 12px;
+  }
+  .phone {
+    background: #1a1a22;
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    margin: 0 auto;
+    max-width: 360px;
+  }
+  .phone-screen {
+    background: #f8f8fb;
+    border-radius: 28px;
+    overflow: hidden;
+    height: 720px;
+    display: flex;
+    flex-direction: column;
+  }
+  .status-bar {
+    height: 28px;
+    background: #f8f8fb;
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 24px;
+    color: #1a1f29;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .app-topbar {
+    background: #fff;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .app-topbar .back { color: var(--accent); font-weight: 500; }
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background: #f8f8fb;
+  }
+  .app-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+  }
+  .app-card.new {
+    border: 1px solid var(--new);
+    box-shadow: 0 0 0 3px var(--new-soft);
+  }
+  .card-title {
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-title .arrow { color: var(--muted); font-size: 14px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--new-soft);
+    color: var(--new);
+    border: 1px solid var(--new);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .pill.muted { background: #eef0f4; color: var(--muted); border-color: var(--line); }
+  .dropdown {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dropdown.filled { color: var(--ink); }
+  .input {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    background: #fff;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .input.suffix .currency {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .input-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .grade-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .grade-item {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    font-size: 13px;
+  }
+  .grade-item.selected {
+    border-width: 2px;
+    padding: 9px 11px;
+  }
+  .grade-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .reco-box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    background: #fafbfd;
+    font-size: 13px;
+  }
+  .reco-row {
+    display: flex; align-items: center; gap: 10px; padding: 6px 0;
+  }
+  .check {
+    width: 16px; height: 16px;
+    border: 2px solid #b9bdc8;
+    border-radius: 4px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .check.checked {
+    border-color: var(--accent);
+    background: var(--accent);
+    position: relative;
+  }
+  .check.checked::after {
+    content: '✓';
+    position: absolute;
+    color: #fff;
+    font-size: 10px;
+    left: 1px;
+    top: -3px;
+    font-weight: 800;
+  }
+  .submit-bar {
+    background: #fff;
+    border-top: 1px solid var(--line);
+    padding: 12px;
+  }
+  .submit-btn {
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .submit-btn.disabled {
+    background: #c4c8d1;
+  }
+  .annotate {
+    background: #fff8e1;
+    border: 1px dashed #d99c00;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #6b5400;
+    margin-top: 12px;
+  }
+  .annotate strong { color: #4a3a00; }
+  .key {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .key strong { color: var(--ink); }
+  .key span.swatch {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    background: var(--new);
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Prototype — Individual Pre-Purchase: Category &amp; Maintenance Cost</h1>
+  <p>Affected surfaces: <strong>Ta7akum admin → Template Configurations</strong> and <strong>Syarah Ops → Pre-submission form</strong>. Orange highlights mark new UI shipped by this work.</p>
+</header>
+
+<main>
+
+<!-- =========================================== -->
+<!-- 1. Ta7akum admin: Template Configurations   -->
+<!-- =========================================== -->
+<section class="block">
+  <h2>1. Ta7akum Admin — Template Configurations <span class="legend dot">2 NEW TOGGLES</span></h2>
+  <p class="sub">Content Dashboard → Inspection Settings → Template Types → Edit "Individual-Pre-Purchase". Two new template-level toggles (orange) sit alongside the existing five.</p>
+
+  <div class="ta7akum-window">
+    <div class="ta7akum-titlebar">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="url">https://ta7akum.com/content-dashboard/inspection/template-types/edit/INDIVIDUAL_PRE_PURCHASE</div>
+    </div>
+    <div class="ta7akum-content">
+      <aside class="ta7akum-sidebar">
+        <div class="section-label">Inspection</div>
+        <a>Templates</a>
+        <a class="active">Template Types</a>
+        <a>Inspection Points</a>
+        <a>Inspection Groups</a>
+        <a>Damages</a>
+        <a>Severities</a>
+        <a>Workshop Categories</a>
+      </aside>
+      <div class="ta7akum-main">
+        <div class="crumbs"><a>Content Dashboard</a> &nbsp;/&nbsp; <a>Template Types</a> &nbsp;/&nbsp; Edit</div>
+        <h3 class="ta7akum-h">Edit Template Type — Individual-Pre-Purchase <span style="color: var(--muted); font-weight: 400; font-size: 14px;">(افراد - قبل الشراء)</span></h3>
+        <p class="ta7akum-sub">Toggle which inspection behaviours apply to all inspections of this type. Changes take effect immediately on Syarah Ops.</p>
+
+        <div class="config-card">
+          <div class="row">
+            <div>
+              <div class="field-name">Accept Categorization</div>
+              <div class="field-desc">Organizes the inspection checklist into categories (e.g. "Engine", "Exterior") on mobile. Useful for long inspections.</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="field-name">Has Recommendation Step</div>
+              <div class="field-desc">Forces the inspector to choose a final verdict (Pass / Fail / Pass with Issues) before submitting.</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="row is-new">
+            <div>
+              <div class="field-name">Has Recommendation Category <span class="pill">NEW</span></div>
+              <div class="field-desc">Inspector must select a vehicle grade (0–5) using the canonical Inspection Recommendation Category list (synced from ERP). Replaces the legacy Pass/Fail step for purchase-recommendation flows. <strong>Required for Individual Pre-Purchase.</strong></div>
+            </div>
+            <div class="toggle on"></div>
+          </div>
+
+          <div class="row is-new">
+            <div>
+              <div class="field-name">Has Estimated Maintenance Cost <span class="pill">NEW</span></div>
+              <div class="field-desc">Inspector must enter the estimated cost to bring the vehicle to "Excellent" condition (in SAR, including VAT). Cost feeds the Pricing Evaluator's purchase decision.</div>
+            </div>
+            <div class="toggle on"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="field-name">Has Car Rating</div>
+              <div class="field-desc">System computes a car score out of 10 from inspector findings.</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="field-name">Has Customer Report</div>
+              <div class="field-desc">Generates a public-facing inspection report for customers to view.</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="field-name">Show Previous Inspection</div>
+              <div class="field-desc">Side-by-side previous inspection during this one (used for post-refurbishment checks).</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="save-bar">
+            <button class="btn">Cancel</button>
+            <button class="btn primary">Save</button>
+          </div>
+        </div>
+
+        <div class="annotate">
+          <strong>Behavior:</strong> Any future template type (e.g. <em>Dealer-Pre-Purchase</em>) can adopt this feature by flipping the same two toggles on its row — no code change required.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="key">
+    <span class="swatch"></span><strong>Orange =</strong> new in this PRD. Existing toggles unchanged. Two new boolean columns are added to <code>template_types</code>: <code>has_recommendation_category</code> and <code>has_estimated_maintenance_cost</code>.
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- 2. Syarah Ops mobile mockups                -->
+<!-- =========================================== -->
+<section class="block">
+  <h2>2. Syarah Ops Mobile — Pre-submission Form <span class="legend dot">NEW SECTIONS</span></h2>
+  <p class="sub">Inspector flow → finishes the inspection → tap "Submit" → lands on Pre-submission Form. Side-by-side: today vs. after this work, both for <strong>Individual-Pre-Purchase</strong>.</p>
+
+  <div class="mobiles">
+
+    <!-- BEFORE -->
+    <div class="phone-col">
+      <h3>Before <span class="label">Today (May 2026)</span></h3>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="status-bar"><span>9:41</span><span>● ●●● ●●●●</span></div>
+          <div class="app-topbar"><span class="back">←</span> <span>Submit Inspection</span></div>
+          <div class="app-body">
+
+            <div class="app-card">
+              <div class="card-title">Select Recommendation <span class="arrow">▾</span></div>
+              <div class="dropdown">Select recommendation <span>▾</span></div>
+              <div style="margin-top: 10px; font-size: 11px; color: var(--red);">No recommendation options for Individual-Pre-Purchase</div>
+            </div>
+
+            <div class="app-card">
+              <div class="card-title">Select Car Categorization <span class="arrow">▾</span></div>
+              <div class="reco-box">
+                <div class="reco-row"><span class="check"></span><span>Workshop Category A</span></div>
+                <div class="reco-row"><span class="check"></span><span>Workshop Category B</span></div>
+                <div class="reco-row"><span class="check"></span><span>Workshop Category C</span></div>
+              </div>
+              <div style="margin-top: 8px; font-size: 11px; color: var(--muted); font-style: italic;">⚠ This is the legacy <em>workshop</em> categorization, not the 0–5 grade.</div>
+            </div>
+
+            <div style="height: 60px;"></div>
+
+          </div>
+          <div class="submit-bar">
+            <div class="submit-btn disabled">Submit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AFTER -->
+    <div class="phone-col">
+      <h3>After <span class="label">Post-launch</span></h3>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="status-bar"><span>9:41</span><span>● ●●● ●●●●</span></div>
+          <div class="app-topbar"><span class="back">←</span> <span>Submit Inspection</span></div>
+          <div class="app-body">
+
+            <!-- NEW: Recommendation Category -->
+            <div class="app-card new">
+              <div class="card-title">
+                <span>Vehicle Grade <span class="pill">NEW · REQUIRED</span></span>
+                <span class="arrow">▴</span>
+              </div>
+              <div class="grade-list">
+                <div class="grade-item">
+                  <span class="grade-num" style="background:#1f9b56;">5</span>
+                  <span><strong>Excellent</strong> &nbsp;<span style="color:var(--muted);">ممتاز</span></span>
+                </div>
+                <div class="grade-item">
+                  <span class="grade-num" style="background:#5fb37a;">4</span>
+                  <span><strong>Very Good</strong> &nbsp;<span style="color:var(--muted);">جيد جداً</span></span>
+                </div>
+                <div class="grade-item selected" style="border-color:#d99c00;">
+                  <span class="grade-num" style="background:#d99c00;">3</span>
+                  <span><strong>Good</strong> &nbsp;<span style="color:var(--muted);">جيد</span></span>
+                  <span style="margin-left:auto; color:#d99c00; font-weight:700;">✓</span>
+                </div>
+                <div class="grade-item">
+                  <span class="grade-num" style="background:#e07a3a;">2</span>
+                  <span><strong>Fair</strong> &nbsp;<span style="color:var(--muted);">مقبول</span></span>
+                </div>
+                <div class="grade-item">
+                  <span class="grade-num" style="background:#d83a52;">1</span>
+                  <span><strong>Poor</strong> &nbsp;<span style="color:var(--muted);">ضعيف</span></span>
+                </div>
+                <div class="grade-item">
+                  <span class="grade-num" style="background:#6b7385;">0</span>
+                  <span><strong>Did Not Inspect</strong> &nbsp;<span style="color:var(--muted);">لم يُفحص</span></span>
+                </div>
+              </div>
+              <div style="margin-top: 10px; font-size: 11px; color: var(--muted);">Synced from ERP "Inspection Recommendation Category". Labels shown above are placeholder — canonical values come from production.</div>
+            </div>
+
+            <!-- NEW: Estimated Maintenance Cost -->
+            <div class="app-card new">
+              <div class="card-title">
+                <span>Estimated Maintenance Cost <span class="pill">NEW · REQUIRED</span></span>
+              </div>
+              <div class="input-label">Cost to bring this vehicle to "Excellent" condition (SAR, incl. VAT)</div>
+              <div class="input suffix">
+                <span class="filled" style="color:var(--ink);"><strong>4,500</strong></span>
+                <span class="currency">SAR (incl. VAT)</span>
+              </div>
+              <div style="margin-top: 8px; font-size: 11px; color: var(--muted);">This figure feeds the Pricing Evaluator's purchase decision in ERPNext.</div>
+            </div>
+
+            <div style="height: 40px;"></div>
+
+          </div>
+          <div class="submit-bar">
+            <div class="submit-btn">Submit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="annotate">
+    <strong>Validation rules:</strong>
+    Grade is required. Cost is required and must be a non-negative number. Both are blocking — Submit stays disabled until valid. Selecting Grade <strong>0 — Did Not Inspect</strong> bypasses cost (cost field hides) and behaves like the existing "Did Not Inspect" flow.
+  </div>
+</section>
+
+<!-- =========================================== -->
+<!-- 3. Detail callouts                          -->
+<!-- =========================================== -->
+<section class="block">
+  <h2>3. Detail Callouts</h2>
+  <p class="sub">Quick reference for engineering and design.</p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+
+    <div style="border:1px solid var(--line); border-radius: 8px; padding: 16px;">
+      <div style="font-weight: 600; margin-bottom: 8px;">Grade chip styling</div>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 10px;">Each grade renders with a colored numeric badge + EN label + AR label. Color and label sync from ERP <code>Inspection Recommendation Category</code>.</div>
+      <div style="display:flex; gap: 6px; flex-wrap:wrap;">
+        <span class="grade-num" style="background:#1f9b56;">5</span>
+        <span class="grade-num" style="background:#5fb37a;">4</span>
+        <span class="grade-num" style="background:#d99c00;">3</span>
+        <span class="grade-num" style="background:#e07a3a;">2</span>
+        <span class="grade-num" style="background:#d83a52;">1</span>
+        <span class="grade-num" style="background:#6b7385;">0</span>
+      </div>
+    </div>
+
+    <div style="border:1px solid var(--line); border-radius: 8px; padding: 16px;">
+      <div style="font-weight: 600; margin-bottom: 8px;">Cost field rules</div>
+      <ul style="margin:0; padding-left: 18px; font-size: 13px; color: var(--ink);">
+        <li>Currency: SAR, includes VAT</li>
+        <li>Min: 0 — Max: not enforced</li>
+        <li>Numeric only, integer or up to 2 decimals</li>
+        <li>Hides when Grade = 0</li>
+        <li>Required when section visible</li>
+      </ul>
+    </div>
+
+    <div style="border:1px solid var(--line); border-radius: 8px; padding: 16px;">
+      <div style="font-weight: 600; margin-bottom: 8px;">When this UI shows</div>
+      <ul style="margin:0; padding-left: 18px; font-size: 13px; color: var(--ink);">
+        <li>Template type has <code>has_recommendation_category=true</code></li>
+        <li>Cost shows when <code>has_estimated_maintenance_cost=true</code> AND grade ≠ 0</li>
+        <li>Both default false → no behaviour change for any other template type</li>
+        <li>For launch: only INDIVIDUAL_PRE_PURCHASE has both = true</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,207 @@
+.inspection-datetime-step {
+  padding: 16px 0;
+}
+
+.inspection-datetime-step .step-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  animation: slideUp 0.4s ease forwards;
+}
+
+.inspection-datetime-step .step-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  animation: slideUp 0.4s ease 0.1s both;
+}
+
+/* Date Scroll */
+.date-scroll {
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 0 16px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  animation: slideUp 0.4s ease 0.15s both;
+}
+
+.date-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.date-scroll__track {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.date-chip {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 16px;
+  background: var(--bg-white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 72px;
+}
+
+.date-chip:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.date-chip--active {
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: scale(1.05);
+}
+
+.date-chip__day {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.date-chip--active .date-chip__day {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.date-chip__num {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.date-chip--active .date-chip__num {
+  color: white;
+}
+
+.date-chip__month {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.date-chip--active .date-chip__month {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Time Grid */
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.time-slot {
+  padding: 14px 12px;
+  background: var(--bg-white);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+}
+
+.time-slot:hover {
+  border-color: var(--primary);
+  background: var(--bg);
+}
+
+.time-slot--active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* DateTime Summary */
+.datetime-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--success-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #065F46;
+}
+
+.datetime-summary__icon {
+  font-size: 1.1rem;
+}
+
+.datetime-summary__text {
+  font-weight: 600;
+}
+
+/* Actions */
+.inspection-datetime-step .step-actions {
+  padding-top: 8px;
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.inspection-datetime-step .back-link {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.inspection-datetime-step .back-link:hover {
+  color: var(--primary);
+}
+
+@media (min-width: 480px) {
+  .time-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .date-chip {
+    min-width: 80px;
+    padding: 14px 18px;
+  }
+
+  .date-chip__num {
+    font-size: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .inspection-datetime-step .step-title {
+    font-size: 1.75rem;
+  }
+
+  .time-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .date-chip {
+    min-width: 88px;
+    padding: 16px 20px;
+  }
+}

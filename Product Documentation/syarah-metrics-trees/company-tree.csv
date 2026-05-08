@@ -1,0 +1,18 @@
+id,name,tier,icon,formula,value,parents,teams
+revenue,Monthly Revenue,L1,💰,= Σ all revenue lines,,,"Shopping, Marketing, SEO, Sales, Financing, Content, Purchasing, Warehouse, Workshop, Logistics, Operations, Customer Service, Returns & Warranty, Accounting"
+rev-used,Used Car Revenue,L2,🚙,= Used Completed Orders × Used AOV,,revenue,"Purchasing, Sales, Content, Shopping, Financing, Warehouse, Workshop, Logistics, Operations, Customer Service, Returns & Warranty, Accounting, Marketing, SEO"
+rev-new,New Car Revenue,L2,🚘,= New Completed Orders × New AOV,,revenue,"Sales, Shopping, Financing, Warehouse, Logistics, Operations, Customer Service, Returns & Warranty, Accounting, Purchasing, Marketing, SEO, Content"
+rev-acc,Accessories Revenue,L2,🛠️,= Car Orders × Attach Rate × Avg Acc Value,,revenue,"Sales, Purchasing, Accounting"
+rev-war,Extended Warranty Revenue,L2,🛡️,= Car Orders × Attach Rate × Avg Plan Value,,revenue,"Returns & Warranty, Sales, Accounting"
+rev-oil,Oil Coupons Revenue,L2,🛢️,= Car Orders × Attach Rate × Avg Coupon Value,,revenue,"Sales, Purchasing, Accounting"
+completed-orders,Completed Orders,L3,📦,= Total Orders × Order→Completed CR,,"rev-used, rev-new, rev-acc, rev-war, rev-oil","Shopping, Marketing, SEO, Purchasing, Content, Sales, Financing, Warehouse, Workshop, Logistics, Operations, Customer Service, Returns & Warranty"
+aov,Avg Order Value (AOV),L3,💵,= Σ (mix% × segment price),,"rev-used, rev-new","Purchasing, Content"
+attach-rate,Attach Rate,L3,📎,= attach orders / completed car orders,,"rev-acc, rev-war, rev-oil","Sales, Returns & Warranty"
+addon-value,Avg Add-on Value,L3,🏷️,= revenue / attach orders (per add-on),,"rev-acc, rev-war, rev-oil","Purchasing, Returns & Warranty"
+rev-integrity,Revenue Integrity,L3,🧾,= Invoice Accuracy × VAT Compliance,,revenue,Accounting
+total-orders,Total Orders,L4,🛒,= Qualified Sessions × Funnel CR,~14.8K / mo,completed-orders,"Shopping, Marketing, SEO, Purchasing, Content, Warehouse"
+completion-cr,Order → Completed CR,L4,✅,= ∏ post-order survival probabilities,,completed-orders,"Sales, Financing, Warehouse, Workshop, Logistics, Operations, Content, Customer Service, Returns & Warranty"
+aov-mix,AOV Mix,L4,🧮,"mix% by body-type, brand-tier, age-band",,aov,"Purchasing, Content"
+pricing,Pricing Strategy,L4,💲,selling price vs. competitive market,,aov,"Purchasing, Workshop"
+attach-detail,Attach & Add-on Levers,L4,📦,point-of-sale upsell + add-on supply,,"attach-rate, addon-value","Sales, Returns & Warranty, Purchasing"
+rev-integrity-detail,Accounting Levers,L4,📊,VAT rules + ERP data integrity,,rev-integrity,Accounting

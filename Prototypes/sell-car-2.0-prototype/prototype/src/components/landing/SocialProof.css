@@ -1,0 +1,71 @@
+.social-proof {
+  padding: 3rem 1rem;
+  background: #fff;
+}
+
+.social-proof-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.social-proof-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
+  transition: transform 0.2s;
+}
+
+.social-proof-card:hover {
+  transform: translateY(-3px);
+}
+
+.social-proof-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+}
+
+.social-proof-icon {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.social-proof-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  margin-bottom: 0.25rem;
+}
+
+.social-proof-label {
+  display: block;
+  font-size: 0.95rem;
+  color: #666;
+}
+
+@media (min-width: 768px) {
+  .social-proof {
+    padding: 4rem 2rem;
+  }
+
+  .social-proof-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .social-proof-value {
+    font-size: 2.5rem;
+  }
+}

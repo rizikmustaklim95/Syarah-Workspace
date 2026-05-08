@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syarah — Referral Hub Prototype v1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Syarah Brand Colors */
+            --blue: #254B7A;
+            --blue-dark: #1A3A63;
+            --blue-light: #E8EFF7;
+            --blue-gradient: linear-gradient(135deg, #254B7A 0%, #1A3A63 100%);
+            --orange: #F47920;
+            --orange-dark: #D96A1B;
+            --orange-light: #FEF0E4;
+            --orange-gradient: linear-gradient(135deg, #F47920 0%, #FF9142 100%);
+            /* Neutrals */
+            --bg: #F5F6F8;
+            --card-bg: #FFFFFF;
+            --text-primary: #1A1D2E;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border: #E5E7EB;
+            --border-light: #F3F4F6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: #1A1D2E; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px; }
+        .page-wrapper { display: flex; gap: 48px; align-items: flex-start; max-width: 1200px; }
+
+        /* Annotations */
+        .annotations { width: 320px; position: sticky; top: 24px; flex-shrink: 0; }
+        .annotation-header { color: #FFF; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .annotation-sub { color: #9CA3AF; font-size: 13px; line-height: 1.6; margin-bottom: 24px; }
+        .annotation-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .annotation-card .label { color: var(--orange); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .annotation-card .title { color: #FFF; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .annotation-card .desc { color: #9CA3AF; font-size: 12px; line-height: 1.5; }
+
+        /* Phone */
+        .phone-frame { width: 390px; min-height: 844px; background: var(--bg); border-radius: 44px; overflow: hidden; box-shadow: 0 0 0 12px #2A2D3E, 0 0 0 14px #3A3D4E, var(--shadow-lg); position: relative; flex-shrink: 0; }
+        .status-bar { height: 54px; background: var(--blue); display: flex; justify-content: space-between; align-items: flex-end; padding: 0 28px 8px; color: #FFF; font-size: 14px; font-weight: 600; }
+        .status-bar .time { font-size: 15px; font-weight: 700; }
+        .status-bar .icons { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+
+        .screen { display: none; }
+        .screen.active { display: flex; flex-direction: column; height: calc(844px - 54px); }
+        .screen-enter { animation: screenSlide 0.3s cubic-bezier(0.4,0,0.2,1); }
+        @keyframes screenSlide { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* ====== ACCOUNT SCREEN ====== */
+        .account-header { background: var(--blue); padding: 0 20px 24px; border-radius: 0 0 28px 28px; }
+        .account-header-title { color: #FFF; font-size: 18px; font-weight: 700; padding: 12px 0 16px; }
+        .account-user-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: var(--radius); padding: 16px; display: flex; align-items: center; gap: 14px; border: 1px solid rgba(255,255,255,0.12); }
+        .account-avatar { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 24px; border: 2px solid rgba(255,255,255,0.25); }
+        .account-name { color: #FFF; font-size: 16px; font-weight: 700; }
+        .account-phone { color: rgba(255,255,255,0.6); font-size: 13px; direction: ltr; text-align: right; }
+        .account-menu { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 80px; }
+        .account-menu::-webkit-scrollbar { width: 0; }
+        .menu-section-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; margin-top: 4px; }
+        .menu-item { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--card-bg); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); transition: all 0.2s; position: relative; }
+        .menu-item:hover { transform: translateX(-4px); box-shadow: var(--shadow-md); }
+        .menu-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .menu-icon.blue-bg { background: var(--blue-light); }
+        .menu-icon.orange-bg { background: var(--orange-light); }
+        .menu-icon.gray-bg { background: var(--border-light); }
+        .menu-icon.red-bg { background: #FEE2E2; }
+        .menu-text { flex: 1; }
+        .menu-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+        .menu-subtitle { font-size: 11px; color: var(--text-muted); }
+        .menu-arrow { color: var(--text-muted); font-size: 16px; }
+        .menu-badge { position: absolute; top: 10px; left: 10px; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: var(--orange); color: #FFF; font-size: 11px; font-weight: 800; text-align: center; padding: 0 6px; }
+        .menu-new { display: inline-block; background: var(--orange); color: #FFF; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
+        .menu-highlight { border: 1.5px solid var(--orange); background: linear-gradient(135deg, #FFF 0%, var(--orange-light) 100%); }
+        .menu-divider { height: 1px; background: var(--border-light); margin: 12px 0; }
+
+        /* ====== WALLET SCREEN ====== */
+        .wallet-header { background: var(--blue); padding: 0 20px 24px; border-radius: 0 0 28px 28px; }
+        .wallet-nav { padding: 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .wallet-nav .title { color: #FFF; font-size: 18px; font-weight: 700; }
+        .wallet-balance-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: var(--radius); padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.12); margin-top: 16px; }
+        .wallet-balance-label { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+        .wallet-balance-amount { color: #FFF; font-size: 36px; font-weight: 800; direction: ltr; line-height: 1.1; }
+        .wallet-balance-currency { color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 600; }
+        .wallet-actions { display: flex; gap: 10px; margin-top: 16px; justify-content: center; }
+        .wallet-action-btn { height: 38px; padding: 0 20px; border-radius: 19px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #FFF; font-family: 'Cairo'; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+        .wallet-action-btn:hover { background: rgba(255,255,255,0.2); }
+        .wallet-action-btn.primary { background: var(--orange-gradient); border: none; }
+
+        .wallet-content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 80px; }
+        .wallet-content::-webkit-scrollbar { width: 0; }
+        .section-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; }
+        .txn-card { background: var(--card-bg); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); }
+        .txn-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .txn-icon.credit { background: #D1FAE5; }
+        .txn-icon.debit { background: #FEE2E2; }
+        .txn-info { flex: 1; }
+        .txn-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .txn-date { font-size: 11px; color: var(--text-muted); }
+        .txn-amount { font-size: 15px; font-weight: 800; direction: ltr; }
+        .txn-amount.credit { color: #059669; }
+        .txn-amount.debit { color: var(--danger); }
+        .txn-month { font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 16px 0 8px; }
+
+        /* ====== REFERRAL HUB SCREEN ====== */
+        .hub-nav-header { background: var(--blue); padding: 12px 20px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .hub-nav-header .title { color: #FFF; font-size: 18px; font-weight: 700; }
+        .nav-back { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 18px; cursor: pointer; border: none; transition: background 0.2s; }
+        .nav-back:hover { background: rgba(255,255,255,0.2); }
+        .hub-content { flex: 1; overflow-y: auto; padding-bottom: 80px; scroll-behavior: smooth; }
+        .hub-content::-webkit-scrollbar { width: 0; }
+
+        .code-section { background: var(--blue); padding: 0 20px 24px; border-radius: 0 0 28px 28px; }
+        .code-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: var(--radius); padding: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.12); }
+        .code-label { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+        .code-display { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+        .code-text { color: #FFF; font-size: 28px; font-weight: 800; letter-spacing: 3px; direction: ltr; }
+        .copy-btn { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); color: #FFF; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .copy-btn:hover { background: rgba(255,255,255,0.25); }
+        .copy-btn.copied { background: var(--orange); border-color: var(--orange); }
+        .share-row { display: flex; gap: 10px; justify-content: center; }
+        .share-btn { height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #FFF; font-family: 'Cairo'; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+        .share-btn:hover { background: rgba(255,255,255,0.15); }
+        .share-btn.whatsapp { background: rgba(37,211,102,0.2); border-color: rgba(37,211,102,0.35); }
+
+        .stats-section { padding: 20px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .stat-card { background: var(--card-bg); border-radius: var(--radius-sm); padding: 16px 12px; text-align: center; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-number { font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 4px; }
+        .stat-number.money { color: var(--orange); font-size: 22px; }
+        .stat-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+        .stat-unit { font-size: 13px; font-weight: 600; color: var(--orange); }
+
+        .rewards-section { padding: 0 20px 20px; }
+        .tabs { display: flex; background: var(--border-light); border-radius: var(--radius-xs); padding: 3px; margin-bottom: 14px; }
+        .tab { flex: 1; padding: 10px 4px; text-align: center; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 0.25s; border: none; background: transparent; font-family: 'Cairo'; }
+        .tab.active { background: var(--card-bg); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+        .tab .count { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; font-size: 10px; font-weight: 700; margin-right: 2px; padding: 0 4px; }
+        .tab.active .count { background: var(--blue-light); color: var(--blue); }
+
+        .reward-card { background: var(--card-bg); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); transition: transform 0.2s; }
+        .reward-card:hover { transform: translateX(-4px); }
+        .reward-card-top { display: flex; justify-content: space-between; align-items: center; }
+        .reward-info { flex: 1; }
+        .reward-name { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+        .reward-date { font-size: 12px; color: var(--text-muted); }
+        .reward-right { text-align: left; display: flex; flex-direction: column; align-items: flex-end; }
+        .reward-amount { font-size: 16px; font-weight: 800; color: var(--text-primary); direction: ltr; margin-bottom: 2px; }
+        .reward-status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
+        .status-paid { background: #D1FAE5; color: #065F46; }
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-eligible { background: var(--orange-light); color: var(--orange-dark); }
+        .status-requested { background: var(--blue-light); color: var(--blue); }
+
+        .reward-actions { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+        .payout-request-btn { width: 100%; padding: 10px; border-radius: var(--radius-xs); border: none; background: var(--orange-gradient); color: #FFF; font-family: 'Cairo'; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(244,121,32,0.3); display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .payout-request-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(244,121,32,0.4); }
+        .payout-request-btn:disabled { background: var(--border); color: var(--text-muted); box-shadow: none; cursor: not-allowed; }
+        .payout-request-btn.requested { background: var(--blue-light); color: var(--blue); box-shadow: none; }
+
+        /* IBAN */
+        .iban-section { padding: 0 20px 20px; }
+        .iban-card { background: var(--card-bg); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); }
+        .iban-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .iban-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .iban-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .iban-subtitle { font-size: 12px; color: var(--text-secondary); }
+        .iban-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .iban-prefix-box { background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-xs); padding: 12px 14px; font-size: 15px; font-weight: 700; color: var(--text-primary); direction: ltr; width: 56px; text-align: center; font-family: 'Cairo'; }
+        .iban-input { flex: 1; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-xs); padding: 12px 14px; font-size: 15px; font-family: 'Cairo'; color: var(--text-primary); direction: ltr; letter-spacing: 1px; outline: none; transition: border-color 0.2s; }
+        .iban-input:focus { border-color: var(--blue); }
+        .iban-input::placeholder { color: var(--text-muted); font-size: 13px; letter-spacing: 0; }
+        .upload-section { margin-top: 16px; }
+        .upload-label { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .upload-required { color: var(--danger); font-size: 11px; }
+        .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius-sm); padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--bg); }
+        .upload-zone:hover { border-color: var(--blue); background: var(--blue-light); }
+        .upload-zone-icon { font-size: 32px; margin-bottom: 6px; }
+        .upload-zone-text { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+        .upload-zone-formats { font-size: 10px; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .upload-zone-formats span { background: var(--border-light); padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+        .upload-file-input { display: none; }
+        .upload-btns { display: flex; gap: 8px; margin-top: 10px; }
+        .upload-btn-camera, .upload-btn-file { flex: 1; padding: 10px; border-radius: var(--radius-xs); font-family: 'Cairo'; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s; }
+        .upload-btn-camera { background: var(--blue-gradient); color: #FFF; border: none; }
+        .upload-btn-file { background: #FFF; color: var(--text-primary); border: 1.5px solid var(--border); }
+        .uploaded-file { display: none; border: 1.5px solid var(--blue); border-radius: var(--radius-sm); padding: 12px; background: var(--blue-light); align-items: center; gap: 12px; }
+        .uploaded-file.show { display: flex; }
+        .uploaded-file-icon { font-size: 28px; flex-shrink: 0; }
+        .uploaded-file-info { flex: 1; }
+        .uploaded-file-name { font-size: 13px; font-weight: 700; color: var(--text-primary); direction: ltr; text-align: right; }
+        .uploaded-file-size { font-size: 11px; color: var(--blue); }
+        .uploaded-file-remove { width: 28px; height: 28px; border-radius: 50%; background: rgba(239,68,68,0.1); border: none; color: var(--danger); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .save-iban-btn { width: 100%; padding: 13px; border-radius: var(--radius-xs); border: none; background: var(--orange-gradient); color: #FFF; font-family: 'Cairo'; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 14px; box-shadow: 0 4px 12px rgba(244,121,32,0.3); }
+        .save-iban-btn:disabled { background: var(--border); color: var(--text-muted); box-shadow: none; cursor: not-allowed; }
+        .iban-saved-state { display: none; }
+        .iban-saved-state.show { display: block; }
+        .iban-display { background: var(--bg); border-radius: var(--radius-xs); padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border: 1px solid var(--border); }
+        .iban-number { font-size: 15px; font-weight: 600; color: var(--text-primary); direction: ltr; letter-spacing: 1px; }
+        .bank-name { font-size: 12px; color: var(--blue); font-weight: 600; }
+        .doc-attached { display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--blue-light); border-radius: var(--radius-xs); margin-bottom: 12px; }
+        .doc-attached-text { font-size: 12px; color: var(--blue); font-weight: 600; flex: 1; }
+        .update-iban-btn { width: 100%; padding: 12px; border-radius: var(--radius-xs); border: 1.5px dashed var(--blue); background: #FFF; color: var(--blue); font-family: 'Cairo'; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .iban-empty { text-align: center; padding: 8px 0; }
+        .iban-empty-icon { font-size: 32px; margin-bottom: 8px; }
+        .iban-empty-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+        .iban-form { display: none; }
+        .iban-form.show { display: block; }
+
+        .how-section { padding: 0 20px 20px; }
+        .how-card { background: var(--card-bg); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); }
+        .steps-list { list-style: none; }
+        .step-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+        .step-item:last-child { border-bottom: none; }
+        .step-number { width: 32px; height: 32px; border-radius: 50%; background: var(--blue-gradient); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+        .step-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+        .step-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+        /* Bottom nav — 4 tabs only */
+        .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 70px; background: #FFF; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; padding: 0 20px; z-index: 10; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 16px; border: none; background: none; font-family: 'Cairo'; }
+        .nav-item-icon { font-size: 20px; color: var(--text-muted); }
+        .nav-item-label { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+        .nav-item.active .nav-item-icon { color: var(--blue); }
+        .nav-item.active .nav-item-label { color: var(--blue); }
+
+        /* Modals */
+        .share-overlay, .modal-overlay { position: absolute; bottom: 0; left: 0; right: 0; top: 0; display: none; z-index: 50; border-radius: 44px; overflow: hidden; }
+        .share-overlay { background: rgba(0,0,0,0.4); align-items: flex-end; }
+        .share-overlay.show { display: flex; }
+        .modal-overlay { background: rgba(0,0,0,0.45); align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.show { display: flex; }
+        .share-sheet { background: #FFF; width: 100%; border-radius: 24px 24px 0 0; padding: 20px; transform: translateY(100%); animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1) forwards; }
+        @keyframes slideUp { to { transform: translateY(0); } }
+        .share-sheet-handle { width: 36px; height: 4px; background: #D1D5DB; border-radius: 2px; margin: 0 auto 16px; }
+        .share-sheet-title { font-size: 16px; font-weight: 700; color: var(--text-primary); text-align: center; margin-bottom: 20px; }
+        .share-sheet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        .share-sheet-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; border: none; background: none; font-family: 'Cairo'; }
+        .share-sheet-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: transform 0.2s; }
+        .share-sheet-item:hover .share-sheet-icon { transform: scale(1.08); }
+        .share-sheet-icon.wa { background: #25D366; color: #FFF; }
+        .share-sheet-icon.sms { background: #34C759; color: #FFF; }
+        .share-sheet-icon.tw { background: #1DA1F2; color: #FFF; }
+        .share-sheet-icon.cp { background: #6B7280; color: #FFF; }
+        .share-sheet-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+        .share-sheet-msg { background: var(--bg); border-radius: var(--radius-xs); padding: 14px; margin-bottom: 16px; border: 1px solid var(--border); }
+        .share-sheet-msg p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+        .share-sheet-cancel { width: 100%; padding: 14px; border-radius: var(--radius-xs); background: var(--bg); color: var(--text-primary); font-family: 'Cairo'; font-size: 15px; font-weight: 700; border: none; cursor: pointer; }
+
+        .modal { background: #FFF; width: 100%; max-width: 340px; border-radius: 20px; padding: 24px; text-align: center; transform: scale(0.9); animation: modalIn 0.25s cubic-bezier(0.4,0,0.2,1) forwards; }
+        @keyframes modalIn { to { transform: scale(1); } }
+        .modal-icon { font-size: 48px; margin-bottom: 12px; }
+        .modal-title { font-size: 17px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px; }
+        .modal-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+        .modal-amount { font-size: 28px; font-weight: 800; color: var(--orange); margin-bottom: 4px; direction: ltr; }
+        .modal-amount-label { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+        .modal-btns { display: flex; gap: 10px; }
+        .modal-btn-confirm { flex: 1; padding: 13px; border-radius: var(--radius-xs); border: none; background: var(--orange-gradient); color: #FFF; font-family: 'Cairo'; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .modal-btn-cancel { flex: 1; padding: 13px; border-radius: var(--radius-xs); border: 1.5px solid var(--border); background: #FFF; color: var(--text-primary); font-family: 'Cairo'; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .modal-warning { background: #FEF3C7; border-radius: var(--radius-xs); padding: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .modal-warning-text { font-size: 12px; color: #92400E; font-weight: 600; text-align: right; }
+
+        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text-primary); color: #FFF; padding: 12px 24px; border-radius: 12px; font-family: 'Cairo'; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg); opacity: 0; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); pointer-events: none; z-index: 100; white-space: nowrap; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .tab-content { animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 860px) {
+            .annotations { display: none; }
+            body { padding: 0; background: var(--bg); }
+            .phone-frame { width: 100%; min-height: 100vh; border-radius: 0; box-shadow: none; }
+            .screen.active { height: calc(100vh - 54px); }
+            .share-overlay, .modal-overlay { border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <div class="annotations">
+        <div class="annotation-header">Referral Hub — v1</div>
+        <div class="annotation-sub">Three-screen prototype. Account → Wallet / Referral Hub. Brand colors: blue (#254B7A), orange (#F47920), white.</div>
+        <div class="annotation-card"><div class="label">Navigation</div><div class="title">4-Tab Bottom Nav</div><div class="desc">Home, Favorites, Browse, Account. Orders, Wallet, and Referrals live inside Account.</div></div>
+        <div class="annotation-card"><div class="label">New Screen</div><div class="title">محفظتي — My Wallet</div><div class="desc">Uber Eats style wallet. Shows balance + transaction history: referral credits, coupons, deposits, top-ups.</div></div>
+        <div class="annotation-card"><div class="label">Payout Flow</div><div class="title">User-Initiated</div><div class="desc">Customer taps "طلب الصرف" → confirmation modal → request to Ta7akum + ERPNext.</div></div>
+        <div class="annotation-card"><div class="label">IBAN Upload</div><div class="title">Bank Certificate Required</div><div class="desc">PDF/image upload alongside IBAN. Camera or file picker.</div></div>
+    </div>
+
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span class="time">١٢:٥٩</span>
+            <span class="icons"><span>●●●●○</span> <span>📶</span> <span>🔋</span></span>
+        </div>
+
+        <!-- SCREEN: ACCOUNT -->
+        <div class="screen active" id="screen-account">
+            <div class="account-header">
+                <div class="account-header-title">حسابي</div>
+                <div class="account-user-card">
+                    <div class="account-avatar">👤</div>
+                    <div><div class="account-name">عبدالرحمن المطيري</div><div class="account-phone">+966 5** *** **89</div></div>
+                </div>
+            </div>
+            <div class="account-menu">
+                <div class="menu-item" onclick="showToast('معلوماتي الشخصية')"><div class="menu-icon blue-bg">👤</div><div class="menu-text"><div class="menu-title">معلوماتي الشخصية</div><div class="menu-subtitle">الاسم، البريد، رقم الجوال</div></div><span class="menu-arrow">←</span></div>
+                <div class="menu-item" onclick="showToast('تتبع طلباتي')"><div class="menu-icon orange-bg">📦</div><div class="menu-text"><div class="menu-title">تتبع طلباتي</div><div class="menu-subtitle">حالة الطلب والتتبع</div></div><span class="menu-arrow">←</span></div>
+
+                <!-- WALLET -->
+                <div class="menu-item menu-highlight" onclick="navigateTo('wallet')">
+                    <div class="menu-icon orange-bg">💳</div>
+                    <div class="menu-text"><div class="menu-title"><span class="menu-new">جديد</span>محفظتي</div><div class="menu-subtitle">رصيدك الحالي: <strong style="color:var(--orange);">٢,٣٥٠ ر.س</strong></div></div>
+                    <span class="menu-arrow">←</span>
+                </div>
+
+                <!-- REFERRAL -->
+                <div class="menu-item" onclick="navigateTo('hub')" style="border:1.5px solid var(--blue);background:linear-gradient(135deg,#FFF 0%,var(--blue-light) 100%);">
+                    <div class="menu-icon blue-bg">🎁</div>
+                    <div class="menu-text"><div class="menu-title">إحالاتي</div><div class="menu-subtitle">شارك كودك واكسب مكافآت</div></div>
+                    <span class="menu-arrow">←</span>
+                    <span class="menu-badge">٢</span>
+                </div>
+
+                <div class="menu-item" onclick="showToast('المفضلة')"><div class="menu-icon red-bg">♡</div><div class="menu-text"><div class="menu-title">المفضلة</div><div class="menu-subtitle">السيارات المحفوظة</div></div><span class="menu-arrow">←</span></div>
+                <div class="menu-item" onclick="showToast('سيارات شوهدت مؤخراً')"><div class="menu-icon gray-bg">🕐</div><div class="menu-text"><div class="menu-title">سيارات شوهدت مؤخراً</div></div><span class="menu-arrow">←</span></div>
+
+                <div class="menu-divider"></div>
+                <div class="menu-item" onclick="showToast('تسجيل الخروج')"><div class="menu-icon gray-bg">🚪</div><div class="menu-text"><div class="menu-title" style="color:var(--danger);">تسجيل الخروج</div></div></div>
+            </div>
+        </div>
+
+        <!-- SCREEN: WALLET -->
+        <div class="screen" id="screen-wallet">
+            <div class="wallet-header">
+                <div class="wallet-nav"><span class="title">محفظتي</span><button class="nav-back" onclick="navigateTo('account')">→</button></div>
+                <div class="wallet-balance-card">
+                    <div class="wallet-balance-label">رصيدك الحالي</div>
+                    <div class="wallet-balance-amount">2,350</div>
+                    <div class="wallet-balance-currency">ريال سعودي</div>
+                    <div class="wallet-actions">
+                        <button class="wallet-action-btn primary" onclick="showToast('شحن المحفظة')"><span>+</span> <span>شحن الرصيد</span></button>
+                        <button class="wallet-action-btn" onclick="showToast('تحويل للحساب')"><span>↗</span> <span>تحويل</span></button>
+                    </div>
+                </div>
+            </div>
+            <div class="wallet-content">
+                <div class="section-title">المعاملات</div>
+                <div class="txn-month">أبريل ٢٠٢٦</div>
+                <div class="txn-card"><div class="txn-icon credit">🎁</div><div class="txn-info"><div class="txn-title">مكافأة إحالة — خالد ن.</div><div class="txn-date">١٨ أبريل ٢٠٢٦</div></div><div class="txn-amount credit">+500 SAR</div></div>
+                <div class="txn-card"><div class="txn-icon debit">🏷️</div><div class="txn-info"><div class="txn-title">كوبون تغيير زيت</div><div class="txn-date">١٥ أبريل ٢٠٢٦</div></div><div class="txn-amount debit">-150 SAR</div></div>
+                <div class="txn-card"><div class="txn-icon credit">💳</div><div class="txn-info"><div class="txn-title">شحن المحفظة</div><div class="txn-date">١٠ أبريل ٢٠٢٦</div></div><div class="txn-amount credit">+1,000 SAR</div></div>
+                <div class="txn-card"><div class="txn-icon credit">🎁</div><div class="txn-info"><div class="txn-title">مكافأة إحالة — سارة م.</div><div class="txn-date">٢ أبريل ٢٠٢٦</div></div><div class="txn-amount credit">+500 SAR</div></div>
+
+                <div class="txn-month">مارس ٢٠٢٦</div>
+                <div class="txn-card"><div class="txn-icon debit">🚗</div><div class="txn-info"><div class="txn-title">عربون حجز سيارة</div><div class="txn-date">٢٨ مارس ٢٠٢٦</div></div><div class="txn-amount debit">-500 SAR</div></div>
+                <div class="txn-card"><div class="txn-icon credit">🎁</div><div class="txn-info"><div class="txn-title">مكافأة إحالة — محمد ع.</div><div class="txn-date">١٨ مارس ٢٠٢٦</div></div><div class="txn-amount credit">+500 SAR</div></div>
+                <div class="txn-card"><div class="txn-icon credit">💳</div><div class="txn-info"><div class="txn-title">شحن المحفظة</div><div class="txn-date">٥ مارس ٢٠٢٦</div></div><div class="txn-amount credit">+500 SAR</div></div>
+            </div>
+        </div>
+
+        <!-- SCREEN: REFERRAL HUB -->
+        <div class="screen" id="screen-hub">
+            <div class="hub-nav-header"><span class="title">إحالاتي</span><button class="nav-back" onclick="navigateTo('account')">→</button></div>
+            <div class="hub-content">
+                <div class="code-section"><div class="code-card"><div class="code-label">كود الإحالة الخاص بك</div><div class="code-display"><span class="code-text">SYR-A1B2C</span><button class="copy-btn" id="copyBtn" onclick="copyCode()">📋</button></div><div class="share-row"><button class="share-btn whatsapp" onclick="openShareSheet()"><span>واتساب</span> <span>💬</span></button><button class="share-btn" onclick="openShareSheet()"><span>مشاركة</span> <span>📤</span></button><button class="share-btn" onclick="openShareSheet()"><span>المزيد</span> <span>⋯</span></button></div></div></div>
+                <div class="stats-section"><div class="section-title">إحصائياتك</div><div class="stats-grid"><div class="stat-card"><div class="stat-number">١٢</div><div class="stat-label">استخدام الكود</div></div><div class="stat-card"><div class="stat-number">٣</div><div class="stat-label">طلبات مكتملة</div></div><div class="stat-card"><div class="stat-number money">١,٥٠٠</div><div class="stat-unit">ر.س</div><div class="stat-label">إجمالي الأرباح</div></div></div></div>
+                <div class="rewards-section">
+                    <div class="section-title">مكافآتك</div>
+                    <div class="tabs">
+                        <button class="tab" data-tab="eligible" onclick="switchTab('eligible')"><span class="count">٢</span> مؤهلة</button>
+                        <button class="tab" data-tab="requested" onclick="switchTab('requested')"><span class="count">١</span> مطلوبة</button>
+                        <button class="tab active" data-tab="paid" onclick="switchTab('paid')"><span class="count">٣</span> مدفوعة</button>
+                        <button class="tab" data-tab="pending" onclick="switchTab('pending')"><span class="count">٢</span> بالانتظار</button>
+                    </div>
+                    <div id="tab-eligible" class="tab-content" style="display:none;">
+                        <div class="reward-card" id="reward-khalid"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">خالد ن.</div><div class="reward-date">١٥ أبريل — تم التسليم</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-eligible">✓ مؤهلة</span></div></div><div class="reward-actions"><button class="payout-request-btn" id="payout-khalid" onclick="requestPayout('khalid',500)"><span>💰</span> <span>طلب صرف المكافأة</span></button></div></div>
+                        <div class="reward-card" id="reward-noura"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">نورة ع.</div><div class="reward-date">١٢ أبريل — تم التسليم</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-eligible">✓ مؤهلة</span></div></div><div class="reward-actions"><button class="payout-request-btn" onclick="requestPayout('noura',500)"><span>💰</span> <span>طلب صرف المكافأة</span></button></div></div>
+                    </div>
+                    <div id="tab-requested" class="tab-content" style="display:none;">
+                        <div class="reward-card"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">فيصل ر.</div><div class="reward-date">١٨ أبريل</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-requested">📨 طلب صرف</span></div></div><div class="reward-actions"><button class="payout-request-btn requested" disabled><span>⏳</span> <span>جاري المعالجة</span></button></div></div>
+                    </div>
+                    <div id="tab-paid" class="tab-content">
+                        <div class="reward-card"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">أحمد خ.</div><div class="reward-date">١٥ أبريل</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-paid">✓ مدفوعة</span></div></div></div>
+                        <div class="reward-card"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">سارة م.</div><div class="reward-date">٢ أبريل</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-paid">✓ مدفوعة</span></div></div></div>
+                        <div class="reward-card"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">محمد ع.</div><div class="reward-date">١٨ مارس</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-paid">✓ مدفوعة</span></div></div></div>
+                    </div>
+                    <div id="tab-pending" class="tab-content" style="display:none;">
+                        <div class="reward-card"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">عبدالله ب.</div><div class="reward-date">٢٠ أبريل</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-pending">⏳ بانتظار التسليم</span></div></div></div>
+                        <div class="reward-card"><div class="reward-card-top"><div class="reward-info"><div class="reward-name">مشعل ف.</div><div class="reward-date">١٩ أبريل</div></div><div class="reward-right"><div class="reward-amount">500 SAR</div><span class="reward-status status-pending">⏳ بانتظار التسليم</span></div></div></div>
+                    </div>
+                </div>
+                <div class="iban-section">
+                    <div class="section-title">بيانات الحساب البنكي</div>
+                    <div class="iban-card">
+                        <div class="iban-card-header"><div class="iban-icon">🏦</div><div><div class="iban-title">الآيبان وإثبات الحساب</div><div class="iban-subtitle">مطلوب لتحويل المكافآت</div></div></div>
+                        <div id="ibanEmpty"><div class="iban-empty"><div class="iban-empty-icon">📄</div><div class="iban-empty-text">أدخل رقم الآيبان وارفق شهادة الآيبان<br>لتتمكن من استلام المكافآت</div></div><button class="payout-request-btn" onclick="showIbanForm()" style="background:var(--orange-gradient);"><span>+</span> <span>إضافة بيانات الحساب</span></button></div>
+                        <div id="ibanForm" class="iban-form"><div class="iban-input-row"><div class="iban-prefix-box">SA</div><input type="text" class="iban-input" id="ibanInput" placeholder="0000 0000 0000 0000 0000 00" maxlength="26"></div><div class="upload-section"><div class="upload-label">شهادة الآيبان <span class="upload-required">*مطلوب</span></div><div class="upload-zone" id="uploadZone" onclick="triggerUpload()"><div class="upload-zone-icon">📎</div><div class="upload-zone-text">اضغط لاختيار ملف أو التقط صورة</div><div class="upload-zone-formats"><span>PDF</span> <span>JPG</span> <span>PNG</span></div></div><div class="upload-btns"><button class="upload-btn-camera" onclick="simulateUpload('camera')"><span>📷</span> <span>التقط صورة</span></button><button class="upload-btn-file" onclick="simulateUpload('file')"><span>📁</span> <span>اختر ملف</span></button></div><input type="file" class="upload-file-input" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event)"><div class="uploaded-file" id="uploadedFile"><span class="uploaded-file-icon" id="uploadedFileIcon">📄</span><div class="uploaded-file-info"><div class="uploaded-file-name" id="uploadedFileName">IBAN.pdf</div><div class="uploaded-file-size" id="uploadedFileSize">245 KB</div></div><span style="font-size:20px;">✅</span><button class="uploaded-file-remove" onclick="removeFile()">✕</button></div></div><button class="save-iban-btn" id="saveIbanBtn" onclick="saveIban()" disabled>حفظ البيانات البنكية</button></div>
+                        <div id="ibanSaved" class="iban-saved-state"><div class="iban-display"><div><div class="iban-number">SA88 ●●●● ●●●● ●●●● 9017</div><div class="bank-name">بنك الراجحي</div></div><span style="font-size:18px;">✅</span></div><div class="doc-attached"><span style="font-size:18px;">📄</span><span class="doc-attached-text">شهادة الآيبان مرفقة</span><span style="font-size:18px;">✅</span></div><button class="update-iban-btn" onclick="showIbanForm()">تعديل البيانات البنكية</button></div>
+                    </div>
+                </div>
+                <div class="how-section"><div class="section-title">كيف يعمل البرنامج؟</div><div class="how-card"><ul class="steps-list"><li class="step-item"><div class="step-number">١</div><div class="step-content"><div class="step-title">شارك كودك مع أصدقائك</div><div class="step-desc">أرسل كود الإحالة عبر واتساب أو أي تطبيق</div></div></li><li class="step-item"><div class="step-number">٢</div><div class="step-content"><div class="step-title">صديقك يستخدم الكود</div><div class="step-desc">يدخل كودك في صفحة الدفع عند شراء سيارة</div></div></li><li class="step-item"><div class="step-number">٣</div><div class="step-content"><div class="step-title">بعد التسليم، اطلب المكافأة</div><div class="step-desc">اضغط "طلب صرف" من المكافآت المؤهلة</div></div></li><li class="step-item"><div class="step-number">٤</div><div class="step-content"><div class="step-title">المكافأة تُحوّل لحسابك</div><div class="step-desc">بعد المراجعة، تُحوّل مباشرة إلى آيبانك</div></div></li></ul></div></div>
+            </div>
+        </div>
+
+        <!-- Bottom nav: 4 tabs -->
+        <div class="bottom-nav">
+            <button class="nav-item" onclick="showToast('الرئيسية')"><span class="nav-item-icon">🏠</span><span class="nav-item-label">الرئيسية</span></button>
+            <button class="nav-item" onclick="showToast('المفضلة')"><span class="nav-item-icon">♡</span><span class="nav-item-label">المفضلة</span></button>
+            <button class="nav-item" onclick="showToast('تصفح')"><span class="nav-item-icon">🔍</span><span class="nav-item-label">تصفح</span></button>
+            <button class="nav-item active" onclick="navigateTo('account')"><span class="nav-item-icon">👤</span><span class="nav-item-label">حسابي</span></button>
+        </div>
+
+        <!-- Share sheet -->
+        <div class="share-overlay" id="shareOverlay" onclick="closeShareSheet(event)"><div class="share-sheet" onclick="event.stopPropagation()"><div class="share-sheet-handle"></div><div class="share-sheet-title">مشاركة كود الإحالة</div><div class="share-sheet-msg"><p>استخدم كود <strong style="direction:ltr;display:inline-block;">SYR-A1B2C</strong> عند شراء سيارتك من سيارة واحصل على خصم! 🚗✨<br><br><span style="color:var(--blue);direction:ltr;display:inline-block;">https://syarah.com/r/SYR-A1B2C</span></p></div><div class="share-sheet-grid"><button class="share-sheet-item" onclick="shareVia('واتساب')"><div class="share-sheet-icon wa">💬</div><span class="share-sheet-label">واتساب</span></button><button class="share-sheet-item" onclick="shareVia('رسالة')"><div class="share-sheet-icon sms">✉️</div><span class="share-sheet-label">رسالة</span></button><button class="share-sheet-item" onclick="shareVia('تويتر')"><div class="share-sheet-icon tw">𝕏</div><span class="share-sheet-label">تويتر</span></button><button class="share-sheet-item" onclick="shareVia('نسخ')"><div class="share-sheet-icon cp">🔗</div><span class="share-sheet-label">نسخ الرابط</span></button></div><button class="share-sheet-cancel" onclick="closeShareSheet()">إلغاء</button></div></div>
+
+        <!-- Payout modal -->
+        <div class="modal-overlay" id="payoutModal" onclick="closePayoutModal(event)"><div class="modal" onclick="event.stopPropagation()"><div class="modal-icon">💰</div><div class="modal-title">تأكيد طلب الصرف</div><div class="modal-desc">سيتم إرسال طلب صرف المكافأة للمراجعة والتحويل إلى محفظتك</div><div class="modal-amount" id="modalAmount">500 SAR</div><div class="modal-amount-label">مبلغ المكافأة</div><div id="modalNoIban" class="modal-warning" style="display:none;"><span style="font-size:18px;">⚠️</span><span class="modal-warning-text">يجب إضافة بيانات الحساب البنكي أولاً</span></div><div class="modal-btns"><button class="modal-btn-confirm" id="modalConfirmBtn" onclick="confirmPayout()">تأكيد الطلب</button><button class="modal-btn-cancel" onclick="closePayoutModal()">إلغاء</button></div></div></div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+    let currentPayoutId=null,hasIban=false,hasFile=false;
+    function navigateTo(s){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));const t=document.getElementById('screen-'+s);t.classList.add('active');t.classList.add('screen-enter');setTimeout(()=>t.classList.remove('screen-enter'),300);}
+    function copyCode(){const b=document.getElementById('copyBtn');b.classList.add('copied');b.innerHTML='✓';showToast('تم نسخ الكود! 📋');setTimeout(()=>{b.classList.remove('copied');b.innerHTML='📋';},2000);}
+    function switchTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelector(`[data-tab="${t}"]`).classList.add('active');document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');document.getElementById(`tab-${t}`).style.display='block';}
+    function openShareSheet(){document.getElementById('shareOverlay').classList.add('show');}
+    function closeShareSheet(e){if(!e||e.target===document.getElementById('shareOverlay'))document.getElementById('shareOverlay').classList.remove('show');}
+    function shareVia(p){closeShareSheet();showToast(`تمت المشاركة عبر ${p} ✓`);}
+    function showIbanForm(){document.getElementById('ibanEmpty').style.display='none';document.getElementById('ibanSaved').classList.remove('show');document.getElementById('ibanForm').classList.add('show');document.getElementById('ibanInput').focus();}
+    function triggerUpload(){document.getElementById('fileInput').click();}
+    function simulateUpload(t){if(t==='camera')showUploadedFile('IBAN_Photo.jpg','1.2 MB','🖼️');else document.getElementById('fileInput').click();}
+    function handleFileSelect(e){const f=e.target.files[0];if(f)showUploadedFile(f.name,(f.size/1024).toFixed(0)+' KB',f.type.includes('pdf')?'📄':'🖼️');}
+    function showUploadedFile(n,s,i){document.getElementById('uploadZone').style.display='none';document.querySelector('.upload-btns').style.display='none';document.getElementById('uploadedFile').classList.add('show');document.getElementById('uploadedFileName').textContent=n;document.getElementById('uploadedFileSize').textContent=s;document.getElementById('uploadedFileIcon').textContent=i;hasFile=true;checkSaveBtn();showToast('تم رفع الملف ✓');}
+    function removeFile(){document.getElementById('uploadedFile').classList.remove('show');document.getElementById('uploadZone').style.display='';document.querySelector('.upload-btns').style.display='';hasFile=false;checkSaveBtn();}
+    function checkSaveBtn(){const v=document.getElementById('ibanInput').value.replace(/\s/g,'');document.getElementById('saveIbanBtn').disabled=!(v.length>=10&&hasFile);}
+    document.getElementById('ibanInput').addEventListener('input',checkSaveBtn);
+    function saveIban(){document.getElementById('ibanForm').classList.remove('show');document.getElementById('ibanSaved').classList.add('show');hasIban=true;showToast('تم حفظ البيانات البنكية ✅');}
+    function requestPayout(id,amt){currentPayoutId=id;document.getElementById('modalAmount').textContent=amt+' SAR';if(!hasIban){document.getElementById('modalNoIban').style.display='flex';document.getElementById('modalConfirmBtn').textContent='إضافة بيانات الحساب أولاً';document.getElementById('modalConfirmBtn').onclick=function(){closePayoutModal();showIbanForm();document.querySelector('.hub-content').scrollTo({top:9999,behavior:'smooth'});};}else{document.getElementById('modalNoIban').style.display='none';document.getElementById('modalConfirmBtn').textContent='تأكيد الطلب';document.getElementById('modalConfirmBtn').onclick=confirmPayout;}document.getElementById('payoutModal').classList.add('show');}
+    function confirmPayout(){closePayoutModal();showToast('تم إرسال طلب الصرف! 🎉');if(currentPayoutId){const b=document.querySelector(`#reward-${currentPayoutId} .payout-request-btn`);if(b){b.classList.add('requested');b.disabled=true;b.innerHTML='<span>⏳</span> <span>جاري المعالجة</span>';}const s=document.querySelector(`#reward-${currentPayoutId} .reward-status`);if(s){s.className='reward-status status-requested';s.textContent='📨 طلب صرف';}}}
+    function closePayoutModal(e){if(!e||e.target===document.getElementById('payoutModal'))document.getElementById('payoutModal').classList.remove('show');}
+    function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+</script>
+</body>
+</html>

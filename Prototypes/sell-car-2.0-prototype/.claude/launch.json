@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prototype",
+      "runtimeExecutable": "/usr/local/bin/node",
+      "runtimeArgs": ["/Users/mac/Documents/Syarah Workspace/sell-car-2.0-prototype/prototype/launch.mjs"],
+      "port": 5173
+    }
+  ]
+}

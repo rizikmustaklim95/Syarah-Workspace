@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syarah Company Metric Tree — Holistic View</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f9fafb;
+      --bg-card: #ffffff;
+      --bg-card-soft: #f8fafc;
+      --bg-secondary: #f1f5f9;
+      --border: #e5e7eb;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --arrow: #cbd5e1;
+
+      --accent-blue: #3b82f6;
+      --accent-indigo: #6366f1;
+      --accent-purple: #8b5cf6;
+      --accent-violet: #7c3aed;
+      --accent-pink: #ec4899;
+      --accent-green: #10b981;
+      --accent-emerald: #059669;
+      --accent-cyan: #06b6d4;
+      --accent-teal: #14b8a6;
+      --accent-orange: #f97316;
+      --accent-amber: #d97706;
+      --accent-yellow: #ca8a04;
+      --accent-red: #ef4444;
+      --accent-rose: #f43f5e;
+
+      --gradient-header: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-card-hover: 0 4px 6px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(15, 23, 42, 0.06);
+      --shadow-glow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.35) 1px, transparent 1px);
+      background-size: 18px 18px;
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 32px 80px;
+      position: relative;
+    }
+
+    /* ===== HEADER ===== */
+    .header { text-align: center; margin-bottom: 40px; }
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: var(--accent-blue);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      font-size: 44px;
+      font-weight: 800;
+      background: var(--gradient-header);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+    .header .subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .header .north-star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.06));
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 9px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+    .north-star-badge .star { font-size: 18px; }
+
+    /* ===== NAV TABS ===== */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 32px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-card);
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 11px 16px;
+      text-align: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      border: none;
+      background: none;
+    }
+    .nav-tab:hover {
+      background: rgba(59, 130, 246, 0.06);
+      color: var(--text-primary);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.06));
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* ===== SECTIONS ===== */
+    .section { display: none; animation: fadeIn 0.4s ease; }
+    .section.active { display: block; }
+    .section.rendering {
+      display: block;
+      position: absolute;
+      left: -9999px;
+      visibility: hidden;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card h2 .icon { font-size: 22px; }
+    .card .card-desc {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+    .card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 20px 0 10px;
+    }
+
+    /* ===== FORMULA BOX ===== */
+    .formula-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px 22px;
+      margin: 14px 0;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--accent-violet);
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* ===== METRIC GRID ===== */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .metric-card {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+    .metric-card .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-card .metric-value {
+      font-size: 26px;
+      font-weight: 800;
+      background: var(--gradient-header);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metric-card .metric-event {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ===== INSIGHT CALLOUTS ===== */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .insight {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(249, 115, 22, 0.04);
+      border: 1px solid rgba(249, 115, 22, 0.18);
+      border-radius: var(--radius-sm);
+    }
+    .insight.crit { background: rgba(239, 68, 68, 0.04); border-color: rgba(239, 68, 68, 0.2); }
+    .insight.good { background: rgba(16, 185, 129, 0.04); border-color: rgba(16, 185, 129, 0.2); }
+    .insight .icn { font-size: 20px; flex-shrink: 0; }
+    .insight .body { font-size: 13.5px; color: var(--text-primary); }
+    .insight .body strong { color: var(--accent-orange); }
+    .insight.crit .body strong { color: var(--accent-red); }
+    .insight.good .body strong { color: var(--accent-emerald); }
+
+    /* ============================================== */
+    /* ===== TREE — boxes & dashed arrows =========== */
+    /* ============================================== */
+
+    .tree-canvas {
+      position: relative;
+      padding: 24px 8px 32px;
+    }
+
+    /* SVG arrow overlay */
+    #arrowSvg {
+      position: absolute;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+    .arrow {
+      stroke: var(--arrow);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 4;
+      fill: none;
+    }
+    .arrow.highlighted {
+      stroke: var(--accent-blue);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+    .arrow.dimmed { opacity: 0.18; }
+
+    /* Level rows */
+    .level-row {
+      display: flex;
+      align-items: stretch;
+      gap: 28px;
+      margin-bottom: 64px;
+      position: relative;
+      z-index: 1;
+    }
+    .level-row:last-child { margin-bottom: 0; }
+
+    .level-label {
+      flex: 0 0 200px;
+      padding-top: 8px;
+    }
+    .level-label .lvl-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .level-label .lvl-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .level-cards {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .level-cards.center { justify-content: flex-start; }
+
+    /* === Generic node === */
+    .node {
+      flex: 1 1 200px;
+      min-width: 200px;
+      max-width: 280px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: all 0.2s ease;
+      position: relative;
+      cursor: default;
+      box-shadow: var(--shadow-card);
+    }
+    .node:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-1px);
+    }
+    .node-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .node-head .node-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .node-head .node-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+    .node .node-formula {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .node .node-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+    .node .node-target {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .node .crit-flag {
+      display: inline-block;
+      padding: 2px 7px;
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--accent-red);
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .node .node-levers {
+      list-style: none;
+      padding: 6px 0 0;
+      margin: 4px 0 0;
+      border-top: 1px dashed var(--border);
+    }
+    .node .node-levers li {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 2px 0;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .node .node-levers li::before {
+      content: '·';
+      color: var(--text-muted);
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    /* Tier accents */
+    .node.tier-l1 {
+      flex: 0 1 320px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.04));
+      border: 2px solid var(--accent-emerald);
+    }
+    .node.tier-l1 .node-head .node-title {
+      font-size: 17px;
+      color: var(--accent-emerald);
+    }
+    .node.tier-l1 .node-head .node-icon {
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .node.tier-l2 {
+      border-color: rgba(59, 130, 246, 0.4);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.04), rgba(99, 102, 241, 0.02));
+    }
+    .node.tier-l2 .node-head .node-icon { background: rgba(59, 130, 246, 0.1); }
+    .node.tier-l3 {
+      border-color: rgba(139, 92, 246, 0.35);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.04), rgba(236, 72, 153, 0.02));
+    }
+    .node.tier-l3 .node-head .node-icon { background: rgba(139, 92, 246, 0.1); }
+    .node.tier-l4 {
+      border-color: var(--border);
+    }
+
+    /* === Team chips inside nodes === */
+    .team-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .team-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.3px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .team-tag[data-team="shopping"]         { color: var(--accent-blue);    border-color: rgba(59,130,246,0.3);  background: rgba(59,130,246,0.08); }
+    .team-tag[data-team="marketing"]        { color: var(--accent-pink);    border-color: rgba(236,72,153,0.3);  background: rgba(236,72,153,0.08); }
+    .team-tag[data-team="seo"]              { color: var(--accent-emerald); border-color: rgba(16,185,129,0.3);  background: rgba(16,185,129,0.08); }
+    .team-tag[data-team="sales"]            { color: var(--accent-orange);  border-color: rgba(249,115,22,0.3);  background: rgba(249,115,22,0.08); }
+    .team-tag[data-team="financing"]        { color: var(--accent-cyan);    border-color: rgba(6,182,212,0.3);   background: rgba(6,182,212,0.08); }
+    .team-tag[data-team="content"]          { color: var(--accent-purple);  border-color: rgba(139,92,246,0.3);  background: rgba(139,92,246,0.08); }
+    .team-tag[data-team="purchasing"]       { color: var(--accent-red);     border-color: rgba(239,68,68,0.3);   background: rgba(239,68,68,0.08); }
+    .team-tag[data-team="warehouse"]        { color: var(--accent-indigo);  border-color: rgba(99,102,241,0.3);  background: rgba(99,102,241,0.08); }
+    .team-tag[data-team="workshop"]         { color: var(--accent-yellow);  border-color: rgba(202,138,4,0.3);   background: rgba(202,138,4,0.08); }
+    .team-tag[data-team="logistics"]        { color: var(--accent-teal);    border-color: rgba(20,184,166,0.3);  background: rgba(20,184,166,0.08); }
+    .team-tag[data-team="operations"]       { color: var(--accent-rose);    border-color: rgba(244,63,94,0.3);   background: rgba(244,63,94,0.08); }
+    .team-tag[data-team="cs"]               { color: var(--accent-violet);  border-color: rgba(124,58,237,0.3);  background: rgba(124,58,237,0.08); }
+    .team-tag[data-team="returns-warranty"] { color: var(--accent-amber);   border-color: rgba(217,119,6,0.3);   background: rgba(217,119,6,0.08); }
+    .team-tag[data-team="accounting"]       { color: var(--accent-emerald); border-color: rgba(5,150,105,0.3);   background: rgba(5,150,105,0.08); }
+
+    /* === Filter bar === */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-bar .filter-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-bar .filter-hint {
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      text-transform: none;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+    }
+    .filter-chip.active {
+      background: rgba(59, 130, 246, 0.08);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
+    }
+    .filter-chip.reset {
+      background: transparent;
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    /* Highlight behavior */
+    .tree-canvas.filter-on .node:not(.matched) {
+      opacity: 0.22;
+      filter: grayscale(0.5);
+    }
+    .tree-canvas.filter-on .node.matched {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.18), var(--shadow-card-hover);
+    }
+
+    /* ===== DIAGRAM BOX (Mermaid) ===== */
+    .diagram-box {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 28px 16px;
+      margin: 18px 0;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .diagram-box .mermaid {
+      width: 100%;
+      max-width: 1300px;
+    }
+
+    /* ===== Revenue line cards ===== */
+    .rev-line {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .rev-line h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rev-line .rev-formula {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11.5px;
+      color: var(--accent-violet);
+      background: var(--bg-card);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+    }
+    .rev-line .rev-teams {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+    .rev-line .rev-teams strong { color: var(--accent-orange); }
+
+    /* Cross-doc nav */
+    .doc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .doc-link {
+      font-size: 12px;
+      color: var(--accent-blue);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      background: rgba(59, 130, 246, 0.04);
+    }
+    .doc-link:hover { background: rgba(59, 130, 246, 0.1); }
+
+    /* ===== Tables ===== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    thead th {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-card-soft); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">🏢 Company-Wide Metric Tree</div>
+    <h1>Syarah Holistic Metric Tree</h1>
+    <p class="subtitle">A strict, top-down decomposition of Monthly Revenue into the operational levers each of the 14 teams owns. Every parent is the sum or product of its children.</p>
+    <div class="north-star-badge">
+      <span class="star">💰</span>
+      North Star: Monthly Revenue
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection(event, 'overview')">📋 Overview</button>
+    <button class="nav-tab" onclick="showSection(event, 'tree')">🌳 Metric Tree</button>
+    <button class="nav-tab" onclick="showSection(event, 'revlines')">💵 By Revenue Line</button>
+    <button class="nav-tab" onclick="showSection(event, 'mermaid')">🗺️ Mermaid View</button>
+    <button class="nav-tab" onclick="showSection(event, 'about')">📖 About</button>
+  </div>
+
+  <!-- ====================== OVERVIEW ====================== -->
+  <div class="section active" id="overview">
+
+    <div class="card">
+      <h2><span class="icon">💰</span> The North Star</h2>
+      <p class="card-desc">Monthly Revenue is the single metric that captures the full business outcome. Every team's work either grows it (more orders, better conversion, larger AOV) or protects it (fewer returns, retained orders).</p>
+
+      <div class="formula-box">Monthly Revenue
+  =  Used Car Revenue
+  +  New Car Revenue
+  +  Accessories Revenue
+  +  Extended Warranty Revenue
+  +  Oil Coupons Revenue
+
+For each car-sale line:
+  Revenue_line  =  Completed Orders_line  ×  Avg Order Value_line
+
+Where:
+  Completed Orders   =  Total Orders  ×  Order→Completed CR
+  Total Orders       =  Qualified Sessions  ×  Shopping Funnel CR
+  Order→Completed CR =  P(assigned & contacted)
+                      × P(financing approved | needed)
+                      × P(not cancelled pre-delivery)
+                      × P(passes 10-day trial)            ← (1 − return rate)
+
+For each attach line (Accessories / Warranty / Oil Coupons):
+  Attach Revenue     =  Completed Car Orders  ×  Attach Rate  ×  Avg Add-on Value</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">📊</span> Current State Snapshot</h2>
+      <p class="card-desc">Monthly volumes pulled from team docs. Use these to sanity-check the formula chain.</p>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Car Views</div>
+          <div class="metric-value">5.8M</div>
+          <div class="metric-event">car_view</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Checkout Intents</div>
+          <div class="metric-value">193K</div>
+          <div class="metric-event">checkout</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Orders</div>
+          <div class="metric-value">~14.8K</div>
+          <div class="metric-event">/ mo</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">View → Checkout CR</div>
+          <div class="metric-value">3.3%</div>
+          <div class="metric-event">🔴 Critical bottleneck</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Vehicles Sourced</div>
+          <div class="metric-value">~1.6K</div>
+          <div class="metric-event">Fleet 1.2K + Indiv 400</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Finance Order Share</div>
+          <div class="metric-value">~67%</div>
+          <div class="metric-event">10K of 14.8K orders</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">⚡</span> Key Insights From Team Docs</h2>
+      <p class="card-desc">Things that already stand out and should drive prioritization.</p>
+      <div class="insight-grid">
+        <div class="insight crit">
+          <div class="icn">🩸</div>
+          <div class="body"><strong>Car View → Checkout = 3.3%.</strong> The biggest leak in the funnel. 5.8M views collapse into 193K checkouts. Joint Shopping + Content responsibility.</div>
+        </div>
+        <div class="insight crit">
+          <div class="icn">🏦</div>
+          <div class="body"><strong>BNPL conversion lags.</strong> Tamara widget→order = 1.4%; Amwal = 1.3% — far below cash/finance. Approval throughput from external partners is throttling.</div>
+        </div>
+        <div class="insight">
+          <div class="icn">⏱️</div>
+          <div class="body"><strong>No end-to-end cycle SLA.</strong> Each team has a stage SLA (Sales 15 min, Workshop ≤2d, Warehouse ≤4h queue), but no aggregate "order → delivery" target.</div>
+        </div>
+        <div class="insight">
+          <div class="icn">🔁</div>
+          <div class="body"><strong>Demand → sourcing is open-loop.</strong> Purchasing controls inventory mix; Shopping owns demand signals. No documented feedback channel.</div>
+        </div>
+        <div class="insight good">
+          <div class="icn">⭐</div>
+          <div class="body"><strong>5-Star order is well-defined.</strong> Completion = passed 10-day trial. Anchors the whole completion-CR branch with clean upstream attribution.</div>
+        </div>
+        <div class="insight">
+          <div class="icn">🧩</div>
+          <div class="body"><strong>Returns root causes are partially preventable.</strong> 3 of 6 reasons trace upstream (Content, Logistics, Sales). The other 3 are structural and need different mitigations.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================== TREE ====================== -->
+  <div class="section" id="tree">
+
+    <div class="filter-bar">
+      <div class="filter-title">
+        <span>👥 Filter by Team — click chips to highlight that team's footprint across the tree</span>
+        <span class="filter-hint">Multiple teams can be combined</span>
+      </div>
+      <div class="filter-chips" id="teamChips">
+        <button class="filter-chip" data-team="shopping">🛍️ Shopping</button>
+        <button class="filter-chip" data-team="marketing">📢 Marketing</button>
+        <button class="filter-chip" data-team="seo">🔍 SEO</button>
+        <button class="filter-chip" data-team="sales">💼 Sales</button>
+        <button class="filter-chip" data-team="financing">🏦 Financing</button>
+        <button class="filter-chip" data-team="content">📸 Content</button>
+        <button class="filter-chip" data-team="purchasing">🚗 Purchasing</button>
+        <button class="filter-chip" data-team="warehouse">🏭 Warehouse</button>
+        <button class="filter-chip" data-team="workshop">🔧 Workshop</button>
+        <button class="filter-chip" data-team="logistics">🚚 Logistics</button>
+        <button class="filter-chip" data-team="operations">🏗️ Operations</button>
+        <button class="filter-chip" data-team="cs">🎧 Customer Service</button>
+        <button class="filter-chip" data-team="returns-warranty">🔄 Returns &amp; Warranty</button>
+        <button class="filter-chip" data-team="accounting">📊 Accounting</button>
+        <button class="filter-chip reset" data-team="__reset__">✕ Reset</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 24px 18px;">
+      <div class="tree-canvas" id="treeCanvas">
+
+        <svg id="arrowSvg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M 0 0 L 8 4 L 0 8 Z" fill="#cbd5e1" />
+            </marker>
+            <marker id="arrowheadHi" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M 0 0 L 8 4 L 0 8 Z" fill="#3b82f6" />
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- ===== LEVEL 1 ===== -->
+        <div class="level-row">
+          <div class="level-label">
+            <div class="lvl-title">Level 1<br><span style="font-weight: 500;">(Strategic KPI)</span></div>
+            <div class="lvl-desc">Broad, top-level metric capturing overall direction or success.</div>
+          </div>
+          <div class="level-cards">
+            <div class="node tier-l1" data-id="revenue" data-parents="" data-teams="shopping marketing seo sales financing content purchasing warehouse workshop logistics operations cs returns-warranty accounting">
+              <div class="node-head">
+                <span class="node-icon">💰</span>
+                <span class="node-title">Monthly Revenue</span>
+              </div>
+              <div class="node-formula">= Σ all revenue lines</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== LEVEL 2 ===== -->
+        <div class="level-row">
+          <div class="level-label">
+            <div class="lvl-title">Level 2<br><span style="font-weight: 500;">(Tactical KPIs)</span></div>
+            <div class="lvl-desc">Mid-level metric connecting strategy to functions or domains. Revenue lines, additive.</div>
+          </div>
+          <div class="level-cards">
+            <div class="node tier-l2" data-id="rev-used" data-parents="revenue" data-teams="purchasing sales content shopping financing warehouse workshop logistics operations cs returns-warranty accounting marketing seo">
+              <div class="node-head">
+                <span class="node-icon">🚙</span>
+                <span class="node-title">Used Car Revenue</span>
+              </div>
+              <div class="node-formula">= Used Completed Orders × Used AOV</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="content">Content</span>
+              </div>
+            </div>
+            <div class="node tier-l2" data-id="rev-new" data-parents="revenue" data-teams="sales shopping financing warehouse logistics operations cs returns-warranty accounting purchasing marketing seo content">
+              <div class="node-head">
+                <span class="node-icon">🚘</span>
+                <span class="node-title">New Car Revenue</span>
+              </div>
+              <div class="node-formula">= New Completed Orders × New AOV</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+              </div>
+            </div>
+            <div class="node tier-l2" data-id="rev-acc" data-parents="revenue" data-teams="sales purchasing accounting">
+              <div class="node-head">
+                <span class="node-icon">🛠️</span>
+                <span class="node-title">Accessories Revenue</span>
+              </div>
+              <div class="node-formula">= Car Orders × Attach Rate × Avg Acc Value</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+              </div>
+            </div>
+            <div class="node tier-l2" data-id="rev-war" data-parents="revenue" data-teams="returns-warranty sales accounting">
+              <div class="node-head">
+                <span class="node-icon">🛡️</span>
+                <span class="node-title">Extended Warranty Revenue</span>
+              </div>
+              <div class="node-formula">= Car Orders × Attach Rate × Avg Plan Value</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="returns-warranty">Returns &amp; Warranty</span>
+                <span class="team-tag" data-team="sales">Sales</span>
+              </div>
+            </div>
+            <div class="node tier-l2" data-id="rev-oil" data-parents="revenue" data-teams="sales purchasing accounting">
+              <div class="node-head">
+                <span class="node-icon">🛢️</span>
+                <span class="node-title">Oil Coupons Revenue</span>
+              </div>
+              <div class="node-formula">= Car Orders × Attach Rate × Avg Coupon Value</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== LEVEL 3 ===== -->
+        <div class="level-row">
+          <div class="level-label">
+            <div class="lvl-title">Level 3<br><span style="font-weight: 500;">(Operational KPIs)</span></div>
+            <div class="lvl-desc">Driver metrics that combine multiplicatively into each revenue line.</div>
+          </div>
+          <div class="level-cards">
+            <div class="node tier-l3" data-id="completed-orders" data-parents="rev-used rev-new rev-acc rev-war rev-oil" data-teams="shopping marketing seo purchasing content sales financing warehouse workshop logistics operations cs returns-warranty">
+              <div class="node-head">
+                <span class="node-icon">📦</span>
+                <span class="node-title">Completed Orders</span>
+              </div>
+              <div class="node-formula">= Total Orders × Order→Completed CR</div>
+            </div>
+            <div class="node tier-l3" data-id="aov" data-parents="rev-used rev-new" data-teams="purchasing content">
+              <div class="node-head">
+                <span class="node-icon">💵</span>
+                <span class="node-title">Avg Order Value (AOV)</span>
+              </div>
+              <div class="node-formula">= Σ (mix% × segment price)</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+                <span class="team-tag" data-team="content">Content</span>
+              </div>
+            </div>
+            <div class="node tier-l3" data-id="attach-rate" data-parents="rev-acc rev-war rev-oil" data-teams="sales returns-warranty">
+              <div class="node-head">
+                <span class="node-icon">📎</span>
+                <span class="node-title">Attach Rate</span>
+              </div>
+              <div class="node-formula">= attach orders / completed car orders</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="returns-warranty">R&amp;W</span>
+              </div>
+            </div>
+            <div class="node tier-l3" data-id="addon-value" data-parents="rev-acc rev-war rev-oil" data-teams="purchasing returns-warranty">
+              <div class="node-head">
+                <span class="node-icon">🏷️</span>
+                <span class="node-title">Avg Add-on Value</span>
+              </div>
+              <div class="node-formula">= revenue / attach orders (per add-on)</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+                <span class="team-tag" data-team="returns-warranty">R&amp;W</span>
+              </div>
+            </div>
+            <div class="node tier-l3" data-id="rev-integrity" data-parents="revenue" data-teams="accounting">
+              <div class="node-head">
+                <span class="node-icon">🧾</span>
+                <span class="node-title">Revenue Integrity</span>
+              </div>
+              <div class="node-formula">= Invoice Accuracy × VAT Compliance</div>
+              <div class="team-tags">
+                <span class="team-tag" data-team="accounting">Accounting</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== LEVEL 4 ===== -->
+        <div class="level-row">
+          <div class="level-label">
+            <div class="lvl-title">Level 4<br><span style="font-weight: 500;">(Team-Owned Drivers)</span></div>
+            <div class="lvl-desc">The actionable metrics each team moves day-to-day. Each card lists the key sub-levers the team uses.</div>
+          </div>
+          <div class="level-cards">
+            <div class="node tier-l4" data-id="total-orders" data-parents="completed-orders" data-teams="shopping marketing seo purchasing content warehouse">
+              <div class="node-head">
+                <span class="node-icon">🛒</span>
+                <span class="node-title">Total Orders</span>
+              </div>
+              <div class="node-formula">= Qualified Sessions × Funnel CR</div>
+              <div class="node-value">~14.8K / mo</div>
+              <ul class="node-levers">
+                <li>Qualified Sessions (Paid + Organic)</li>
+                <li>Shopping Funnel CR (4 stages)</li>
+                <li>Inventory Volume &amp; Variety</li>
+                <li><strong>🔴 Car View → Checkout = 3.3%</strong></li>
+              </ul>
+              <div class="team-tags">
+                <span class="team-tag" data-team="shopping">Shopping</span>
+                <span class="team-tag" data-team="marketing">Marketing</span>
+                <span class="team-tag" data-team="seo">SEO</span>
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+                <span class="team-tag" data-team="content">Content</span>
+              </div>
+            </div>
+            <div class="node tier-l4" data-id="completion-cr" data-parents="completed-orders" data-teams="sales financing warehouse workshop logistics operations content cs returns-warranty">
+              <div class="node-head">
+                <span class="node-icon">✅</span>
+                <span class="node-title">Order → Completed CR</span>
+              </div>
+              <div class="node-formula">= ∏ post-order survival probabilities</div>
+              <ul class="node-levers">
+                <li>P(assigned &amp; contacted) — Sales · Ops</li>
+                <li>P(financing approved) — Financing</li>
+                <li>P(not cancelled pre-delivery) — Workshop · Warehouse · Logistics</li>
+                <li>P(passes 10-day trial) — Returns · CS · Content</li>
+              </ul>
+              <div class="team-tags">
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="financing">Financing</span>
+                <span class="team-tag" data-team="workshop">Workshop</span>
+                <span class="team-tag" data-team="warehouse">Warehouse</span>
+                <span class="team-tag" data-team="logistics">Logistics</span>
+                <span class="team-tag" data-team="operations">Ops</span>
+                <span class="team-tag" data-team="cs">CS</span>
+                <span class="team-tag" data-team="returns-warranty">R&amp;W</span>
+                <span class="team-tag" data-team="content">Content</span>
+              </div>
+            </div>
+            <div class="node tier-l4" data-id="aov-mix" data-parents="aov" data-teams="purchasing content">
+              <div class="node-head">
+                <span class="node-icon">🧮</span>
+                <span class="node-title">AOV Mix</span>
+              </div>
+              <div class="node-formula">mix% by body-type, brand-tier, age-band</div>
+              <ul class="node-levers">
+                <li>Demand-aligned sourcing</li>
+                <li>Used vs New mix %</li>
+                <li>Inventory segment coverage</li>
+              </ul>
+              <div class="team-tags">
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+                <span class="team-tag" data-team="content">Content</span>
+              </div>
+            </div>
+            <div class="node tier-l4" data-id="pricing" data-parents="aov" data-teams="purchasing workshop">
+              <div class="node-head">
+                <span class="node-icon">💲</span>
+                <span class="node-title">Pricing Strategy</span>
+              </div>
+              <div class="node-formula">selling price vs. competitive market</div>
+              <ul class="node-levers">
+                <li>Avg Gross Profit / vehicle</li>
+                <li>Purchase price vs market</li>
+                <li>Maintenance estimate accuracy (±10%)</li>
+              </ul>
+              <div class="team-tags">
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+                <span class="team-tag" data-team="workshop">Workshop</span>
+              </div>
+            </div>
+            <div class="node tier-l4" data-id="attach-detail" data-parents="attach-rate addon-value" data-teams="sales returns-warranty purchasing">
+              <div class="node-head">
+                <span class="node-icon">📦</span>
+                <span class="node-title">Attach &amp; Add-on Levers</span>
+              </div>
+              <div class="node-formula">point-of-sale upsell + add-on supply</div>
+              <ul class="node-levers">
+                <li>Sales upsell rate at checkout</li>
+                <li>Warranty plan tier mix</li>
+                <li>Accessory inventory coverage</li>
+                <li>Coupon redemption network</li>
+              </ul>
+              <div class="team-tags">
+                <span class="team-tag" data-team="sales">Sales</span>
+                <span class="team-tag" data-team="returns-warranty">R&amp;W</span>
+                <span class="team-tag" data-team="purchasing">Purchasing</span>
+              </div>
+            </div>
+            <div class="node tier-l4" data-id="rev-integrity-detail" data-parents="rev-integrity" data-teams="accounting">
+              <div class="node-head">
+                <span class="node-icon">📊</span>
+                <span class="node-title">Accounting Levers</span>
+              </div>
+              <div class="node-formula">VAT rules + ERP data integrity</div>
+              <ul class="node-levers">
+                <li>Invoice Accuracy <strong>≥ 99%</strong></li>
+                <li>VAT Compliance <strong>100%</strong></li>
+                <li>Reconciliation accuracy ≥ 99%</li>
+                <li>Margin invoice (فاتورة بهامش ربح) for individuals</li>
+              </ul>
+              <div class="team-tags">
+                <span class="team-tag" data-team="accounting">Accounting</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Drill-down: Team levers per L4 parent -->
+    <div class="card">
+      <h2><span class="icon">🔧</span> L5 — Team Levers Drill-Down</h2>
+      <p class="card-desc">The very granular operational metrics each team owns, grouped by their Level 4 parent. These are the day-to-day levers that move the parent metric.</p>
+
+      <h3 style="color: var(--accent-blue);">↳ Under Total Orders</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lever</th><th>Target / Current</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>Paid sessions (SEM, Social, Email/SMS, Banners)</td><td>—</td><td><span class="team-tag" data-team="marketing">Marketing</span></td></tr>
+            <tr><td>Organic keyword rankings + indexation</td><td>Indexation ≥ 95%</td><td><span class="team-tag" data-team="seo">SEO</span></td></tr>
+            <tr><td>Session → Browse / Browse → View CR</td><td>—</td><td><span class="team-tag" data-team="shopping">Shopping</span></td></tr>
+            <tr><td><strong>Car View → Checkout CR</strong></td><td><strong style="color:var(--accent-red);">3.3% 🔴</strong></td><td><span class="team-tag" data-team="shopping">Shopping</span> <span class="team-tag" data-team="content">Content</span></td></tr>
+            <tr><td>Monthly vehicles sourced</td><td>~1.6K (Fleet 1.2K + Indiv 400)</td><td><span class="team-tag" data-team="purchasing">Purchasing</span></td></tr>
+            <tr><td>Pipeline throughput (Received → Live)</td><td>—</td><td><span class="team-tag" data-team="content">Content</span> <span class="team-tag" data-team="warehouse">Warehouse</span></td></tr>
+            <tr><td>90-day sell-through rate</td><td>—</td><td><span class="team-tag" data-team="purchasing">Purchasing</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="color: var(--accent-blue);">↳ Under Order → Completed CR</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lever</th><th>Target / Current</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>Time to first contact</td><td><strong style="color:var(--accent-red);">≤ 15 min 🔴</strong></td><td><span class="team-tag" data-team="sales">Sales</span></td></tr>
+            <tr><td>Auto-assignment accuracy (Ta7akum)</td><td>—</td><td><span class="team-tag" data-team="operations">Operations</span></td></tr>
+            <tr><td>Document collection time</td><td>≤ 24h</td><td><span class="team-tag" data-team="sales">Sales</span></td></tr>
+            <tr><td>Bank approval rate</td><td>—</td><td><span class="team-tag" data-team="financing">Financing</span></td></tr>
+            <tr><td>Time to decision</td><td><strong style="color:var(--accent-red);">≤ 3 days 🔴</strong></td><td><span class="team-tag" data-team="financing">Financing</span></td></tr>
+            <tr><td>BNPL approval rate (Tamara · Amwal)</td><td><strong style="color:var(--accent-red);">widget→order 1.3–1.4% 🔴</strong></td><td><span class="team-tag" data-team="financing">Financing</span></td></tr>
+            <tr><td>Warehouse queue time (arrival → check-in)</td><td><strong style="color:var(--accent-red);">≤ 4h 🔴</strong></td><td><span class="team-tag" data-team="warehouse">Warehouse</span></td></tr>
+            <tr><td>Workshop turnaround</td><td><strong style="color:var(--accent-red);">≤ 2 days 🔴</strong></td><td><span class="team-tag" data-team="workshop">Workshop</span></td></tr>
+            <tr><td>Rework rate (failed QC first check)</td><td>≤ 5%</td><td><span class="team-tag" data-team="workshop">Workshop</span></td></tr>
+            <tr><td>Shipping transit time</td><td>—</td><td><span class="team-tag" data-team="logistics">Logistics</span></td></tr>
+            <tr><td>On-time delivery rate</td><td>≥ 90%</td><td><span class="team-tag" data-team="logistics">Logistics</span></td></tr>
+            <tr><td>Inspection accuracy</td><td><strong style="color:var(--accent-red);">≥ 95% 🔴</strong></td><td><span class="team-tag" data-team="content">Content</span></td></tr>
+            <tr><td>E2E SLA adherence</td><td>≥ 85%</td><td><span class="team-tag" data-team="operations">Operations</span></td></tr>
+            <tr><td>Tanazul completion time (via Moaqib)</td><td>—</td><td><span class="team-tag" data-team="operations">Operations</span></td></tr>
+            <tr><td>Overall return rate (10-day trial)</td><td>≤ 5%</td><td><span class="team-tag" data-team="returns-warranty">Returns &amp; Warranty</span></td></tr>
+            <tr><td>"Not as described" return rate</td><td>—</td><td><span class="team-tag" data-team="content">Content</span></td></tr>
+            <tr><td>CS first response time</td><td><strong style="color:var(--accent-red);">≤ 30s call · ≤ 5 min chat 🔴</strong></td><td><span class="team-tag" data-team="cs">CS</span></td></tr>
+            <tr><td>First contact resolution</td><td><strong style="color:var(--accent-red);">≥ 70% 🔴</strong></td><td><span class="team-tag" data-team="cs">CS</span></td></tr>
+            <tr><td>Order save rate (rescued at-risk orders)</td><td>—</td><td><span class="team-tag" data-team="cs">CS</span></td></tr>
+            <tr><td>Claim resolution time / refund speed</td><td>refund ≤ 5 days</td><td><span class="team-tag" data-team="returns-warranty">Returns &amp; Warranty</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="color: var(--accent-blue);">↳ Under AOV (Mix &amp; Pricing)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lever</th><th>Target / Current</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>Demand-aligned sourcing %</td><td>—</td><td><span class="team-tag" data-team="purchasing">Purchasing</span> <span class="team-tag" data-team="content">Content</span></td></tr>
+            <tr><td>Avg Gross Profit per vehicle</td><td>—</td><td><span class="team-tag" data-team="purchasing">Purchasing</span></td></tr>
+            <tr><td>Purchase price vs market</td><td>below market avg</td><td><span class="team-tag" data-team="purchasing">Purchasing</span></td></tr>
+            <tr><td>Maintenance cost estimate accuracy</td><td>± 10%</td><td><span class="team-tag" data-team="purchasing">Purchasing</span> <span class="team-tag" data-team="workshop">Workshop</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="color: var(--accent-blue);">↳ Under Attach (Acc · Warranty · Oil)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lever</th><th>Notes</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>Accessories attach rate</td><td>at point of sale</td><td><span class="team-tag" data-team="sales">Sales</span></td></tr>
+            <tr><td>Warranty attach rate &amp; plan tier mix</td><td>shapes future R&amp;W cost</td><td><span class="team-tag" data-team="sales">Sales</span> <span class="team-tag" data-team="returns-warranty">R&amp;W</span></td></tr>
+            <tr><td>Oil coupons attach rate &amp; redemption network</td><td>vendor partnerships</td><td><span class="team-tag" data-team="sales">Sales</span> <span class="team-tag" data-team="purchasing">Purchasing</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="color: var(--accent-blue);">↳ Under Revenue Integrity</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lever</th><th>Target</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>Invoice accuracy rate</td><td><strong style="color:var(--accent-red);">≥ 99% 🔴</strong></td><td><span class="team-tag" data-team="accounting">Accounting</span></td></tr>
+            <tr><td>VAT compliance rate</td><td><strong style="color:var(--accent-red);">100% 🔴</strong></td><td><span class="team-tag" data-team="accounting">Accounting</span></td></tr>
+            <tr><td>Reconciliation accuracy</td><td>≥ 99%</td><td><span class="team-tag" data-team="accounting">Accounting</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================== BY REVENUE LINE ====================== -->
+  <div class="section" id="revlines">
+
+    <div class="card">
+      <h2><span class="icon">💵</span> By Revenue Line</h2>
+      <p class="card-desc">All five L2 revenue lines share the same shape (orders × value), but different teams dominate each.</p>
+
+      <div class="rev-line">
+        <h4>🚙 Used Car Revenue</h4>
+        <div class="rev-formula">Used Rev = Used Completed Orders × Used AOV
+Used Completed Orders = Used Total Orders × Order→Completed CR
+Used AOV = Σ (used segment mix% × used segment avg price)</div>
+        <div class="rev-teams"><strong>Dominant teams:</strong> Purchasing (1.2K fleet + 400 individual / mo, GP margin), Sales (processing speed), Content (inspection accuracy is critical for "not as described" returns).</div>
+      </div>
+
+      <div class="rev-line">
+        <h4>🚘 New Car Revenue</h4>
+        <div class="rev-formula">New Rev = New Completed Orders × New AOV
+New Completed Orders = New Total Orders × Order→Completed CR
+New AOV = Σ (new segment mix% × new segment avg price)</div>
+        <div class="rev-teams"><strong>Dominant teams:</strong> Sales (faster processing, distributor coordination), Purchasing (distributor relationships, availability), Logistics (transit time matters more — customer expectation is pristine).</div>
+      </div>
+
+      <div class="rev-line">
+        <h4>🛠️ Accessories Revenue</h4>
+        <div class="rev-formula">Accessories Rev = Completed Car Orders × Accessories Attach Rate × Avg Accessory Value</div>
+        <div class="rev-teams"><strong>Dominant teams:</strong> Sales (upsell at order time), Purchasing (accessory inventory &amp; pricing).</div>
+      </div>
+
+      <div class="rev-line">
+        <h4>🛡️ Extended Warranty Revenue</h4>
+        <div class="rev-formula">Warranty Rev = Completed Car Orders × Warranty Attach Rate × Avg Warranty Plan Value</div>
+        <div class="rev-teams"><strong>Dominant teams:</strong> Returns &amp; Warranty (plan design, claim handling sets future trust), Sales (point-of-sale upsell).</div>
+      </div>
+
+      <div class="rev-line">
+        <h4>🛢️ Oil Coupons Revenue</h4>
+        <div class="rev-formula">Oil Rev = Completed Car Orders × Coupon Attach Rate × Avg Coupon Value</div>
+        <div class="rev-teams"><strong>Dominant teams:</strong> Sales (upsell), Purchasing (vendor partnerships for redemption network).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🧮</span> Math Sanity Check</h2>
+      <p class="card-desc">Plug current numbers into the chain to validate that the tree's math holds order-of-magnitude.</p>
+      <div class="formula-box">Sessions × Funnel CR × Order→Completed CR × AOV  ≈  Monthly Revenue
+
+Known:
+  Car Views                    = 5.8M / mo
+  View → Checkout CR           = 3.3%       →  Checkouts ≈ 193K   ✓
+  Checkout → Order CR          ≈ 7.7%       →  Orders     ≈ 14.8K ✓
+  Order → Completed CR         = TBD (per stage probabilities)
+  AOV                          = TBD (segment mix × avg price)
+
+Conclusion: top of funnel checks out against the team docs. The
+unknown that gates revenue is the post-order completion CR — and
+that's exactly what the strict tree decomposes into 4 multiplicative
+factors.</div>
+    </div>
+
+  </div>
+
+  <!-- ====================== MERMAID VIEW ====================== -->
+  <div class="section" id="mermaid">
+
+    <div class="card">
+      <h2><span class="icon">🗺️</span> Tree as Mermaid Diagram</h2>
+      <p class="card-desc">A static Mermaid view of the same tree — useful for slide exports.</p>
+
+      <div class="diagram-box">
+        <pre class="mermaid">
+graph TB
+    NS["💰 Monthly Revenue<br/>Level 1 — Strategic"]
+
+    subgraph L2["Level 2 — Tactical (revenue lines)"]
+        USED["🚙 Used Car Revenue"]
+        NEW["🚘 New Car Revenue"]
+        ACC["🛠️ Accessories"]
+        WAR["🛡️ Extended Warranty"]
+        OIL["🛢️ Oil Coupons"]
+    end
+
+    subgraph L3["Level 3 — Operational (drivers)"]
+        CO["📦 Completed Orders"]
+        AOV["💵 AOV"]
+        AR["📎 Attach Rate"]
+        AAV["🏷️ Avg Add-on Value"]
+        RI["🧾 Revenue Integrity"]
+    end
+
+    subgraph L4["Level 4 — Team-owned drivers"]
+        TO["🛒 Total Orders"]
+        OCR["✅ Order→Completed CR"]
+        MIX["🧮 AOV Mix"]
+        PRC["💲 Pricing"]
+        ATT["📦 Attach &amp; Add-on Levers"]
+        ACT["📊 Accounting Levers"]
+    end
+
+    USED --> NS
+    NEW --> NS
+    ACC --> NS
+    WAR --> NS
+    OIL --> NS
+    RI --> NS
+
+    CO --> USED
+    CO --> NEW
+    CO --> ACC
+    CO --> WAR
+    CO --> OIL
+    AOV --> USED
+    AOV --> NEW
+    AR --> ACC
+    AR --> WAR
+    AR --> OIL
+    AAV --> ACC
+    AAV --> WAR
+    AAV --> OIL
+
+    TO --> CO
+    OCR --> CO
+    MIX --> AOV
+    PRC --> AOV
+    ATT --> AR
+    ATT --> AAV
+    ACT --> RI
+
+    style NS fill:#ecfdf5,stroke:#10b981,color:#065f46
+    style USED fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
+    style NEW fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
+    style ACC fill:#faf5ff,stroke:#8b5cf6,color:#581c87
+    style WAR fill:#faf5ff,stroke:#8b5cf6,color:#581c87
+    style OIL fill:#faf5ff,stroke:#8b5cf6,color:#581c87
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================== ABOUT ====================== -->
+  <div class="section" id="about">
+
+    <div class="card">
+      <h2><span class="icon">📖</span> About This Tree</h2>
+      <p class="card-desc">Why this exists, and the rules that govern it.</p>
+
+      <h3>Why a holistic tree?</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 14px;">
+        The 14 per-team metric trees in this folder are written bottom-up — each team frames the world through its own KPI. There is no single, top-down view that connects the 14 KPIs to one number the company cares about. This file fills that gap.
+      </p>
+
+      <h3>The rules of construction</h3>
+      <ol style="padding-left: 22px; color: var(--text-secondary); font-size: 14px; line-height: 1.9;">
+        <li><strong style="color:var(--text-primary);">Strict MECE math.</strong> Every parent equals the sum or product of its children.</li>
+        <li><strong style="color:var(--text-primary);">North Star is Monthly Revenue.</strong> Cost / contribution margin are out of scope for v1.</li>
+        <li><strong style="color:var(--text-primary);">Returns are a leak inside Order→Completed CR.</strong> P(passes 10-day trial) = (1 − Return Rate).</li>
+        <li><strong style="color:var(--text-primary);">Teams are an overlay, not a structure.</strong> The tree is shaped by the revenue formula, not the org chart.</li>
+        <li><strong style="color:var(--text-primary);">Five revenue lines.</strong> Used / New / Accessories / Extended Warranty / Oil Coupons.</li>
+      </ol>
+
+      <h3>Out of scope (v1)</h3>
+      <ul style="padding-left: 22px; color: var(--text-secondary); font-size: 14px; line-height: 1.9;">
+        <li>Live data wiring (Mixpanel / BigQuery). Numbers shown are pulled verbatim from the team markdown files.</li>
+        <li>Cost / Gross Profit modeling.</li>
+        <li>Product / Engineering / Data teams as tree leaves.</li>
+        <li>Arabic translation.</li>
+      </ul>
+
+      <h3>Companion docs</h3>
+      <div class="doc-nav">
+        <a class="doc-link" href="00-north-star.md">00 · North Star</a>
+        <a class="doc-link" href="01-shopping-team.md">01 · 🛍️ Shopping</a>
+        <a class="doc-link" href="02-sales-teams.md">02 · 💼 Sales</a>
+        <a class="doc-link" href="03-financing-team.md">03 · 🏦 Financing</a>
+        <a class="doc-link" href="04-content-team.md">04 · 📸 Content</a>
+        <a class="doc-link" href="05-purchasing-team.md">05 · 🚗 Purchasing</a>
+        <a class="doc-link" href="06-warehouse-team.md">06 · 🏭 Warehouse</a>
+        <a class="doc-link" href="07-workshop-team.md">07 · 🔧 Workshop</a>
+        <a class="doc-link" href="08-logistics-team.md">08 · 🚚 Logistics</a>
+        <a class="doc-link" href="09-operations-team.md">09 · 🏗️ Operations</a>
+        <a class="doc-link" href="10-customer-service.md">10 · 🎧 Customer Service</a>
+        <a class="doc-link" href="11-returns-warranty.md">11 · 🔄 Returns &amp; Warranty</a>
+        <a class="doc-link" href="12-marketing-team.md">12 · 📢 Marketing</a>
+        <a class="doc-link" href="13-seo-team.md">13 · 🔍 SEO</a>
+        <a class="doc-link" href="14-accounting.md">14 · 📊 Accounting</a>
+        <a class="doc-link" href="index.html">index.html · Shopping Funnel Detail</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  // ===== Mermaid init (light theme) =====
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'default',
+    themeVariables: {
+      primaryColor: '#eff6ff',
+      primaryTextColor: '#0f172a',
+      primaryBorderColor: '#3b82f6',
+      lineColor: '#94a3b8',
+      secondaryColor: '#f1f5f9',
+      tertiaryColor: '#ffffff',
+      fontFamily: 'Inter, sans-serif',
+      fontSize: '13px',
+      background: '#ffffff',
+      mainBkg: '#ffffff',
+      nodeBorder: '#3b82f6',
+      clusterBkg: 'rgba(59,130,246,0.04)',
+      clusterBorder: 'rgba(59,130,246,0.2)',
+      titleColor: '#0f172a',
+      edgeLabelBackground: '#ffffff'
+    },
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis', rankSpacing: 60, nodeSpacing: 36 }
+  });
+
+  const renderedSections = new Set();
+  async function renderMermaidInSection(sectionId) {
+    if (renderedSections.has(sectionId)) return;
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+    const diagrams = section.querySelectorAll('.mermaid');
+    if (diagrams.length === 0) { renderedSections.add(sectionId); return; }
+    const wasActive = section.classList.contains('active');
+    if (!wasActive) section.classList.add('rendering');
+    await new Promise(r => setTimeout(r, 50));
+    await mermaid.run({ nodes: diagrams });
+    if (!wasActive) section.classList.remove('rendering');
+    renderedSections.add(sectionId);
+  }
+
+  async function showSection(ev, id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (ev && ev.target) ev.target.classList.add('active');
+    await renderMermaidInSection(id);
+    // re-draw arrows when switching to tree (layout may have shifted)
+    if (id === 'tree') requestAnimationFrame(drawArrows);
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    const allSections = document.querySelectorAll('.section');
+    for (const section of allSections) {
+      await renderMermaidInSection(section.id);
+    }
+    // initial arrow draw
+    requestAnimationFrame(drawArrows);
+  });
+
+  // ===== Arrow rendering =====
+  function drawArrows() {
+    const svg = document.getElementById('arrowSvg');
+    const canvas = document.getElementById('treeCanvas');
+    if (!svg || !canvas) return;
+
+    // Preserve <defs>, clear other children
+    const defs = svg.querySelector('defs');
+    while (svg.lastChild && svg.lastChild !== defs) svg.removeChild(svg.lastChild);
+
+    const canvasRect = canvas.getBoundingClientRect();
+    svg.setAttribute('width', canvas.scrollWidth);
+    svg.setAttribute('height', canvas.scrollHeight);
+
+    const nodes = canvas.querySelectorAll('.node[data-id]');
+    const nodeMap = {};
+    nodes.forEach(n => nodeMap[n.getAttribute('data-id')] = n);
+
+    nodes.forEach(child => {
+      const parentIds = (child.getAttribute('data-parents') || '').trim().split(/\s+/).filter(Boolean);
+      if (parentIds.length === 0) return;
+      const childRect = child.getBoundingClientRect();
+      const x1 = childRect.left + childRect.width / 2 - canvasRect.left;
+      const y1 = childRect.top - canvasRect.top - 2; // top edge
+
+      parentIds.forEach(pid => {
+        const parent = nodeMap[pid];
+        if (!parent) return;
+        const parentRect = parent.getBoundingClientRect();
+        const x2 = parentRect.left + parentRect.width / 2 - canvasRect.left;
+        const y2 = parentRect.bottom - canvasRect.top + 8; // small offset below parent
+
+        // Cubic Bezier from (x1, y1) up to (x2, y2)
+        const dy = y1 - y2;
+        const c1y = y1 - Math.min(80, dy * 0.5);
+        const c2y = y2 + Math.min(80, dy * 0.5);
+        const dPath = `M ${x1} ${y1} C ${x1} ${c1y}, ${x2} ${c2y}, ${x2} ${y2}`;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', dPath);
+        path.setAttribute('class', 'arrow');
+        path.setAttribute('marker-end', 'url(#arrowhead)');
+        path.setAttribute('data-from', child.getAttribute('data-id'));
+        path.setAttribute('data-to', pid);
+        svg.appendChild(path);
+      });
+    });
+  }
+
+  let resizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(drawArrows);
+  });
+
+  // ===== Team filter =====
+  const activeTeams = new Set();
+  const treeCanvas = document.getElementById('treeCanvas');
+  const teamChips = document.getElementById('teamChips');
+
+  function applyFilter() {
+    const nodes = treeCanvas.querySelectorAll('.node');
+    if (activeTeams.size === 0) {
+      treeCanvas.classList.remove('filter-on');
+      nodes.forEach(n => n.classList.remove('matched'));
+      // reset arrows
+      treeCanvas.querySelectorAll('.arrow').forEach(a => {
+        a.classList.remove('highlighted');
+        a.classList.remove('dimmed');
+        a.setAttribute('marker-end', 'url(#arrowhead)');
+      });
+      return;
+    }
+    treeCanvas.classList.add('filter-on');
+    nodes.forEach(n => {
+      const teams = (n.getAttribute('data-teams') || '').split(/\s+/);
+      const match = teams.some(t => activeTeams.has(t));
+      n.classList.toggle('matched', match);
+    });
+    // Re-style arrows: highlight if both endpoints matched
+    const arrows = treeCanvas.querySelectorAll('.arrow');
+    arrows.forEach(a => {
+      const from = a.getAttribute('data-from');
+      const to = a.getAttribute('data-to');
+      const fromNode = treeCanvas.querySelector(`.node[data-id="${from}"]`);
+      const toNode = treeCanvas.querySelector(`.node[data-id="${to}"]`);
+      const both = fromNode && toNode && fromNode.classList.contains('matched') && toNode.classList.contains('matched');
+      a.classList.toggle('highlighted', both);
+      a.classList.toggle('dimmed', !both);
+      a.setAttribute('marker-end', both ? 'url(#arrowheadHi)' : 'url(#arrowhead)');
+    });
+  }
+
+  teamChips.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-chip');
+    if (!btn) return;
+    const team = btn.getAttribute('data-team');
+    if (team === '__reset__') {
+      activeTeams.clear();
+      teamChips.querySelectorAll('.filter-chip.active').forEach(c => c.classList.remove('active'));
+      applyFilter();
+      return;
+    }
+    if (activeTeams.has(team)) {
+      activeTeams.delete(team);
+      btn.classList.remove('active');
+    } else {
+      activeTeams.add(team);
+      btn.classList.add('active');
+    }
+    applyFilter();
+  });
+</script>
+
+</body>
+</html>

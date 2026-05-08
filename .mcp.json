@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "syarah-mcp": {
+      "url": "https://mcp.syarahservices.com/mcp",
+      "headers": {
+        "Authorization": "Bearer sy-mcp-ce8de364677f16e2e2f47dff316bfe7ba28ee860"
+      }
+    }
+  }
+}

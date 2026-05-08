@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ta7akum — Referral Program (MVP Prototype)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: #f4f5f6; color: #1a1a2e; }
+
+        /* Layout */
+        .layout { display: flex; height: 100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #1a1a2e;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+        .sidebar-logo {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-logo span { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+        .sidebar-logo .dot { color: #F47920; }
+        .sidebar-section { padding: 16px 0 4px 0; }
+        .sidebar-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: rgba(255,255,255,0.35);
+            padding: 0 20px 8px;
+            font-weight: 600;
+        }
+        .sidebar-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 20px; font-size: 13px;
+            color: rgba(255,255,255,0.6); cursor: pointer;
+            transition: all 0.15s; border-left: 3px solid transparent;
+        }
+        .sidebar-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.9); }
+        .sidebar-item.active { background: rgba(255,255,255,0.08); color: #fff; border-left-color: #F47920; }
+        .sidebar-item .icon { font-size: 15px; width: 20px; text-align: center; }
+        .sidebar-sub { padding-left: 48px; font-size: 12.5px; padding: 9px 20px 9px 48px; color: rgba(255,255,255,0.6); cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; }
+        .sidebar-sub:hover { color: rgba(255,255,255,0.9); }
+        .sidebar-sub.active { color: #fff; border-left-color: #4facfe; }
+        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 8px 16px; }
+
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* Top bar */
+        .topbar {
+            height: 52px; background: #fff; border-bottom: 1px solid #e4e7eb;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; flex-shrink: 0;
+        }
+        .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6b7280; }
+        .breadcrumb span { color: #9ca3af; }
+        .breadcrumb .current { color: #1a1a2e; font-weight: 600; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .topbar-right .avatar {
+            width: 30px; height: 30px; border-radius: 50%; background: #254B7A;
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 600;
+        }
+
+        /* Content */
+        .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+        /* Page header */
+        .page-header { margin-bottom: 20px; }
+        .page-title { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+        .page-subtitle { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+        /* Card */
+        .card {
+            background: #fff; border-radius: 10px;
+            border: 1px solid #e4e7eb; overflow: hidden; margin-bottom: 20px;
+        }
+        .card-header {
+            padding: 14px 20px; border-bottom: 1px solid #f0f1f3;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .card-title { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+        .card-body { padding: 20px; }
+
+        /* Order Status Grid */
+        .order-status-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+        }
+        .order-stat {
+            text-align: center; padding: 14px 8px; border-radius: 8px;
+            background: #F9FAFB; border: 1px solid #E5E7EB;
+        }
+        .order-stat .os-count { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+        .order-stat .os-label { font-size: 11px; color: #6b7280; margin-top: 4px; }
+        .order-stat.leads { border-left: 3px solid #254B7A; }
+        .order-stat.downpayment { border-left: 3px solid #4facfe; }
+        .order-stat.cancelled { border-left: 3px solid #EF4444; }
+        .order-stat.completed { border-left: 3px solid #F47920; }
+        .order-stat.delivered { border-left: 3px solid #059669; }
+
+        /* SLA Grid */
+        .sla-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .sla-card { padding: 16px; border-radius: 8px; text-align: center; }
+        .sla-card .sla-count { font-size: 24px; font-weight: 700; line-height: 1.2; }
+        .sla-card .sla-pct { font-size: 13px; font-weight: 600; margin-top: 2px; }
+        .sla-card .sla-label { font-size: 11px; margin-top: 4px; }
+        .sla-card.on-time { background: #F0FDF4; }
+        .sla-card.on-time .sla-count, .sla-card.on-time .sla-pct { color: #059669; }
+        .sla-card.on-time .sla-label { color: #166534; }
+        .sla-card.delayed { background: #FFF7ED; }
+        .sla-card.delayed .sla-count, .sla-card.delayed .sla-pct { color: #F47920; }
+        .sla-card.delayed .sla-label { color: #C2410C; }
+        .sla-card.failed { background: #FEF2F2; }
+        .sla-card.failed .sla-count, .sla-card.failed .sla-pct { color: #EF4444; }
+        .sla-card.failed .sla-label { color: #991B1B; }
+
+        /* Engagement - simple metric rows */
+        .eng-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .eng-card {
+            text-align: center; padding: 16px; border-radius: 8px;
+            background: #F9FAFB; border: 1px solid #E5E7EB;
+        }
+        .eng-card .eng-pct { font-size: 24px; font-weight: 700; color: #254B7A; }
+        .eng-card .eng-label { font-size: 11px; color: #6b7280; margin-top: 4px; }
+        .eng-card .eng-detail { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+
+        /* Two column */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+        /* Table */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #6b7280; font-weight: 600; padding: 10px 14px; text-align: left;
+            background: #f9fafb; border-bottom: 1px solid #e4e7eb;
+        }
+        .data-table td {
+            padding: 11px 14px; font-size: 13px;
+            border-bottom: 1px solid #f0f1f3; color: #374151;
+        }
+        .data-table tr:hover { background: #fafbfc; }
+
+        /* Status badges */
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 500;
+        }
+        .badge-status.pending { background: #F3F4F6; color: #6B7280; }
+        .badge-status.eligible { background: #FFF7ED; color: #C2410C; }
+        .badge-status.requested { background: #EFF6FF; color: #1D4ED8; }
+        .badge-status.approved { background: #F0FDF4; color: #059669; }
+        .badge-status.paid { background: #ECFDF5; color: #047857; }
+        .badge-status.cancelled { background: #FEF2F2; color: #EF4444; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 0; border-bottom: 2px solid #e4e7eb; margin-bottom: 0; }
+        .tab {
+            padding: 10px 20px; font-size: 13px; color: #6b7280;
+            cursor: pointer; border-bottom: 2px solid transparent;
+            margin-bottom: -2px; font-weight: 500; transition: all 0.15s;
+        }
+        .tab:hover { color: #374151; }
+        .tab.active { color: #254B7A; border-bottom-color: #254B7A; font-weight: 600; }
+        .tab .count {
+            background: #f0f1f3; padding: 1px 7px; border-radius: 10px;
+            font-size: 11px; margin-left: 5px;
+        }
+        .tab.active .count { background: #E8EFF7; color: #254B7A; }
+
+        /* Filter */
+        .filter-bar {
+            display: flex; align-items: center; gap: 10px;
+            padding: 14px 20px; background: #fafbfc; border-bottom: 1px solid #e4e7eb;
+        }
+        .filter-search {
+            padding: 6px 10px; border-radius: 6px; border: 1px solid #d1d5db;
+            font-size: 12px; color: #374151; flex: 1; max-width: 300px;
+        }
+        .result-count { font-size: 12px; color: #6b7280; margin-left: auto; }
+
+        /* Screens */
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* User page */
+        .user-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; background: #fff; border-radius: 10px;
+            border: 1px solid #e4e7eb; margin-bottom: 20px;
+        }
+        .user-header .user-name { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .user-header .user-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .user-header .user-code {
+            font-family: monospace; font-size: 14px; font-weight: 700;
+            background: #f0f1f3; padding: 6px 14px; border-radius: 6px;
+            letter-spacing: 1px; color: #254B7A;
+        }
+
+        .user-stats-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 12px; margin-bottom: 20px;
+        }
+        .user-stat-card {
+            background: #fff; border: 1px solid #e4e7eb;
+            border-radius: 10px; padding: 16px; text-align: center;
+        }
+        .user-stat-card .us-value { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+        .user-stat-card .us-label { font-size: 11px; color: #6b7280; margin-top: 4px; }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 13px; color: #254B7A; cursor: pointer;
+            margin-bottom: 16px; font-weight: 500;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        /* Reward ID link */
+        .reward-id-link {
+            color: #254B7A; font-weight: 600; cursor: pointer;
+        }
+        .reward-id-link:hover { text-decoration: underline; }
+
+        /* Reward detail header */
+        .reward-detail-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; background: #fff; border-radius: 10px;
+            border: 1px solid #e4e7eb; margin-bottom: 20px;
+        }
+        .reward-detail-header .reward-id { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+        .reward-detail-header .reward-amount { font-size: 18px; font-weight: 700; color: #059669; }
+
+        /* Info grid */
+        .info-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            padding: 12px 20px; border-bottom: 1px solid #f0f1f3;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .info-item .info-label { font-size: 12.5px; color: #6b7280; }
+        .info-item .info-value { font-size: 13px; color: #1a1a2e; font-weight: 500; }
+
+        /* Timeline log */
+        .timeline { padding: 20px; }
+        .timeline-item {
+            display: flex; gap: 14px; position: relative;
+            padding-bottom: 20px;
+        }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-item:not(:last-child)::before {
+            content: ''; position: absolute;
+            left: 13px; top: 28px; bottom: 0;
+            width: 2px; background: #E5E7EB;
+        }
+        .timeline-dot {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; flex-shrink: 0; z-index: 1;
+        }
+        .timeline-dot.done { background: #D1FAE5; }
+        .timeline-dot.current { background: #DBEAFE; }
+        .timeline-dot.waiting { background: #F3F4F6; }
+        .timeline-content { flex: 1; }
+        .timeline-title { font-size: 13px; font-weight: 500; color: #1a1a2e; }
+        .timeline-time { font-size: 12px; color: #6b7280; margin-top: 2px; }
+        .timeline-time.empty { color: #D1D5DB; font-style: italic; }
+
+        /* Settings page */
+        .settings-section {
+            margin-bottom: 24px;
+        }
+        .settings-section-title {
+            font-size: 15px; font-weight: 700; color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+        .settings-section-desc {
+            font-size: 12px; color: #6b7280; margin-bottom: 14px;
+        }
+        .config-table { width: 100%; border-collapse: collapse; }
+        .config-table th {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #6b7280; font-weight: 600; padding: 10px 14px; text-align: left;
+            background: #f9fafb; border-bottom: 1px solid #e4e7eb;
+        }
+        .config-table td {
+            padding: 10px 14px; font-size: 13px;
+            border-bottom: 1px solid #f0f1f3; color: #374151;
+            vertical-align: middle;
+        }
+        .config-input {
+            padding: 7px 10px; border-radius: 6px; border: 1px solid #d1d5db;
+            font-size: 13px; color: #1a1a2e; width: 110px; text-align: right;
+            font-family: 'Inter', sans-serif; background: #fff;
+        }
+        .config-input:focus { outline: none; border-color: #254B7A; box-shadow: 0 0 0 2px rgba(37,75,122,0.1); }
+        .config-select {
+            padding: 7px 10px; border-radius: 6px; border: 1px solid #d1d5db;
+            font-size: 13px; color: #1a1a2e; background: #fff;
+            font-family: 'Inter', sans-serif; cursor: pointer;
+        }
+        .config-select:focus { outline: none; border-color: #254B7A; }
+        .config-label-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 4px;
+            font-size: 11px; font-weight: 600;
+        }
+        .config-label-tag.cash { background: #F0FDF4; color: #059669; }
+        .config-label-tag.bnpl { background: #EFF6FF; color: #1D4ED8; }
+        .config-label-tag.finance { background: #FDF4FF; color: #9333EA; }
+        .tier-row {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+        }
+        .tier-label {
+            font-size: 12px; color: #6b7280; width: 140px; flex-shrink: 0;
+        }
+        .tier-value {
+            display: flex; align-items: center; gap: 6px;
+        }
+        .tier-value .unit { font-size: 12px; color: #6b7280; }
+        .btn-save {
+            padding: 9px 28px; border-radius: 7px; border: none;
+            background: #254B7A; color: #fff; font-size: 13px;
+            font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: background 0.15s;
+        }
+        .btn-save:hover { background: #1a3a5c; }
+        .save-row {
+            display: flex; align-items: center; gap: 12px; margin-top: 20px;
+        }
+        .save-msg {
+            font-size: 12px; color: #059669; font-weight: 500;
+            display: none;
+        }
+        .add-tier-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 12px; color: #254B7A; cursor: pointer;
+            font-weight: 500; padding: 4px 0; border: none; background: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .add-tier-btn:hover { text-decoration: underline; }
+        .config-divider {
+            height: 1px; background: #e4e7eb; margin: 24px 0;
+        }
+
+        /* Prototype banner */
+        .proto-banner {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #1a1a2e; color: rgba(255,255,255,0.7);
+            text-align: center; padding: 8px; font-size: 11px;
+            z-index: 100; letter-spacing: 0.3px;
+        }
+        .proto-banner strong { color: #F47920; }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <span>ta7akum<span class="dot">.</span></span>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Main</div>
+            <div class="sidebar-item"><span class="icon">🏠</span> Dashboard</div>
+            <div class="sidebar-item"><span class="icon">📦</span> Orders</div>
+            <div class="sidebar-item"><span class="icon">🚗</span> Inventory</div>
+            <div class="sidebar-item"><span class="icon">👥</span> Customers</div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Marketing</div>
+            <div class="sidebar-item"><span class="icon">📢</span> Campaigns</div>
+            <div class="sidebar-item"><span class="icon">🏷️</span> Promo Codes</div>
+            <div class="sidebar-item active" id="nav-referral"><span class="icon">🎁</span> Referral Program</div>
+            <div class="sidebar-sub active" id="nav-dashboard" onclick="showScreen('dashboard')">📊 Dashboard</div>
+            <div class="sidebar-sub" id="nav-rewards" onclick="showScreen('rewards')">🏆 Rewards</div>
+            <div class="sidebar-sub" id="nav-settings" onclick="showScreen('settings')">⚙️ Settings</div>
+            <div class="sidebar-sub" id="nav-user" onclick="showScreen('user')" style="display:none">👤 User Detail</div>
+            <div class="sidebar-sub" id="nav-reward" onclick="showScreen('reward')" style="display:none">📋 Reward Detail</div>
+            <div class="sidebar-item"><span class="icon">📝</span> Surveys</div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Operations</div>
+            <div class="sidebar-item"><span class="icon">🔧</span> Service Requests</div>
+            <div class="sidebar-item"><span class="icon">🔍</span> Inspections</div>
+            <div class="sidebar-item"><span class="icon">📋</span> Car Publishing</div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">System</div>
+            <div class="sidebar-item"><span class="icon">⚙️</span> Settings</div>
+            <div class="sidebar-item"><span class="icon">👤</span> Users</div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main">
+        <div class="topbar">
+            <div class="breadcrumb">
+                Marketing <span>›</span> Referral Program <span>›</span> <span class="current" id="breadcrumb-page">Dashboard</span>
+            </div>
+            <div class="topbar-right">
+                <div class="avatar">MO</div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- SCREEN 1: Dashboard -->
+            <div class="screen active" id="screen-dashboard">
+                <div class="page-header">
+                    <div class="page-title">Referral Program</div>
+                    <div class="page-subtitle">Operational tracking</div>
+                </div>
+
+                <!-- Code Usage by Order Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Code Usage by Order Status</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="order-status-grid">
+                            <div class="order-stat leads">
+                                <div class="os-count">324</div>
+                                <div class="os-label">📥 Leads</div>
+                            </div>
+                            <div class="order-stat downpayment">
+                                <div class="os-count">245</div>
+                                <div class="os-label">💳 Down Payment</div>
+                            </div>
+                            <div class="order-stat cancelled">
+                                <div class="os-count">38</div>
+                                <div class="os-label">❌ Cancelled</div>
+                            </div>
+                            <div class="order-stat completed">
+                                <div class="os-count">198</div>
+                                <div class="os-label">✅ Completed</div>
+                            </div>
+                            <div class="order-stat delivered">
+                                <div class="os-count">180</div>
+                                <div class="os-label">🚗 Delivered</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <!-- SLA Metrics -->
+                    <div class="card" style="margin-bottom:0">
+                        <div class="card-header">
+                            <span class="card-title">Payout SLA (48h target)</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="sla-grid">
+                                <div class="sla-card on-time">
+                                    <div class="sla-count">72</div>
+                                    <div class="sla-pct">85.7%</div>
+                                    <div class="sla-label">✅ Paid on Time</div>
+                                </div>
+                                <div class="sla-card delayed">
+                                    <div class="sla-count">9</div>
+                                    <div class="sla-pct">10.7%</div>
+                                    <div class="sla-label">⚠️ Delayed</div>
+                                </div>
+                                <div class="sla-card failed">
+                                    <div class="sla-count">3</div>
+                                    <div class="sla-pct">3.6%</div>
+                                    <div class="sla-label">❌ Failed</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Engagement Metrics -->
+                    <div class="card" style="margin-bottom:0">
+                        <div class="card-header">
+                            <span class="card-title">Engagement Metrics</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="eng-grid">
+                                <div class="eng-card">
+                                    <div class="eng-pct">68%</div>
+                                    <div class="eng-label">Shared Code</div>
+                                    <div class="eng-detail">167 / 245</div>
+                                </div>
+                                <div class="eng-card">
+                                    <div class="eng-pct">45%</div>
+                                    <div class="eng-label">Copied Code</div>
+                                    <div class="eng-detail">110 / 245</div>
+                                </div>
+                                <div class="eng-card">
+                                    <div class="eng-pct">22%</div>
+                                    <div class="eng-label">Redeemed Code</div>
+                                    <div class="eng-detail">54 / 245</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: Rewards List -->
+            <div class="screen" id="screen-rewards">
+                <div class="page-header">
+                    <div class="page-title">Rewards</div>
+                    <div class="page-subtitle">All referral rewards with status tracking</div>
+                </div>
+
+                <div class="card">
+                    <div style="padding: 0 20px; padding-top: 4px;">
+                        <div class="tabs">
+                            <div class="tab active">All<span class="count">137</span></div>
+                            <div class="tab">⏳ Pending<span class="count">14</span></div>
+                            <div class="tab">🟠 Eligible<span class="count">18</span></div>
+                            <div class="tab">📨 Requested<span class="count">12</span></div>
+                            <div class="tab">✅ Approved<span class="count">5</span></div>
+                            <div class="tab">💰 Paid<span class="count">85</span></div>
+                            <div class="tab">❌ Cancelled<span class="count">3</span></div>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input class="filter-search" placeholder="🔍 Search by customer name or code..." />
+                        <span class="result-count">137 records</span>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Reward ID</th>
+                                <th>Order ID</th>
+                                <th>Referrer</th>
+                                <th>Referrer Phone</th>
+                                <th>Referee</th>
+                                <th>Reward Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1241')">#1241</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#67234</span></td>
+                                <td style="color:#254B7A;font-weight:500;cursor:pointer" onclick="openUserPage()">عبدالرحمن المطيري</td>
+                                <td style="font-size:12px;color:#6b7280">0512••••89</td>
+                                <td>خالد ن.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status paid">💰 مدفوعة</span></td>
+                                <td>Mar 28, 2026 09:14</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1242')">#1242</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#68102</span></td>
+                                <td style="color:#254B7A;font-weight:500;cursor:pointer" onclick="openUserPage()">عبدالرحمن المطيري</td>
+                                <td style="font-size:12px;color:#6b7280">0512••••89</td>
+                                <td>نورة ع.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status requested">📨 طلب صرف</span></td>
+                                <td>Apr 2, 2026 11:30</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1243')">#1243</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#69455</span></td>
+                                <td style="color:#254B7A;font-weight:500;cursor:pointer" onclick="openUserPage()">سارة الحربي</td>
+                                <td style="font-size:12px;color:#6b7280">0554••••12</td>
+                                <td>فيصل ر.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status eligible">🟠 مؤهلة</span></td>
+                                <td>Apr 10, 2026 16:45</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1244')">#1244</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#70189</span></td>
+                                <td style="color:#254B7A;font-weight:500;cursor:pointer" onclick="openUserPage()">خالد العنزي</td>
+                                <td style="font-size:12px;color:#6b7280">0503••••26</td>
+                                <td>عبدالله ب.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status pending">⏳ بانتظار</span></td>
+                                <td>Apr 14, 2026 08:22</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1245')">#1245</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#68740</span></td>
+                                <td style="cursor:pointer" onclick="openUserPage()">محمد السبيعي</td>
+                                <td style="font-size:12px;color:#6b7280">0567••••45</td>
+                                <td>مشعل ف.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status cancelled">❌ ملغية</span></td>
+                                <td>Apr 5, 2026 14:10</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1246')">#1246</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#67890</span></td>
+                                <td style="cursor:pointer" onclick="openUserPage()">نورة السبيعي</td>
+                                <td style="font-size:12px;color:#6b7280">0598••••33</td>
+                                <td>ريم ح.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status approved">✅ تمت الموافقة</span></td>
+                                <td>Apr 1, 2026 10:05</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1247')">#1247</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#71023</span></td>
+                                <td style="cursor:pointer" onclick="openUserPage()">فيصل الدوسري</td>
+                                <td style="font-size:12px;color:#6b7280">0544••••55</td>
+                                <td>سلطان م.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status pending">⏳ بانتظار</span></td>
+                                <td>Apr 16, 2026 13:40</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="event.stopPropagation(); openRewardPage('1248')">#1248</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#66512</span></td>
+                                <td style="color:#254B7A;font-weight:500;cursor:pointer" onclick="openUserPage()">عبدالرحمن المطيري</td>
+                                <td style="font-size:12px;color:#6b7280">0512••••89</td>
+                                <td>سارة م.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status paid">💰 مدفوعة</span></td>
+                                <td>Mar 20, 2026 15:27</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: User Referral Page -->
+            <div class="screen" id="screen-user">
+                <div class="back-link" onclick="showScreen('rewards')">← Back to Rewards</div>
+
+                <div class="user-header">
+                    <div>
+                        <div class="user-name">عبدالرحمن المطيري</div>
+                        <div class="user-meta">Customer since Jan 2024 · Phone: 05•••••89</div>
+                    </div>
+                    <div class="user-code">SYR-A1B2C</div>
+                </div>
+
+                <div class="user-stats-grid">
+                    <div class="user-stat-card">
+                        <div class="us-value">12</div>
+                        <div class="us-label">Usage Count</div>
+                    </div>
+                    <div class="user-stat-card">
+                        <div class="us-value" style="color:#059669">5</div>
+                        <div class="us-label">Successful Referrals</div>
+                    </div>
+                    <div class="user-stat-card">
+                        <div class="us-value" style="color:#F47920">2</div>
+                        <div class="us-label">Pending Rewards</div>
+                    </div>
+                    <div class="user-stat-card">
+                        <div class="us-value" style="color:#254B7A">4</div>
+                        <div class="us-label">Paid Rewards</div>
+                    </div>
+                    <div class="user-stat-card">
+                        <div class="us-value" style="color:#059669">2,500 SAR</div>
+                        <div class="us-label">Total Earned</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Reward History</span>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Reward ID</th>
+                                <th>Order ID</th>
+                                <th>Referee</th>
+                                <th>Reward Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="openRewardPage('1241')">#1241</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#67234</span></td>
+                                <td>خالد ن.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status paid">💰 مدفوعة</span></td>
+                                <td>Mar 28, 2026 09:14</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="openRewardPage('1242')">#1242</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#68102</span></td>
+                                <td>نورة ع.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status requested">📨 طلب صرف</span></td>
+                                <td>Apr 2, 2026 11:30</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="openRewardPage('1248')">#1248</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#66512</span></td>
+                                <td>سارة م.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status paid">💰 مدفوعة</span></td>
+                                <td>Mar 20, 2026 15:27</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="openRewardPage('1255')">#1255</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#64891</span></td>
+                                <td>محمد ر.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status paid">💰 مدفوعة</span></td>
+                                <td>Mar 5, 2026 12:08</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="openRewardPage('1268')">#1268</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#70778</span></td>
+                                <td>عبدالله ك.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status eligible">🟠 مؤهلة</span></td>
+                                <td>Apr 15, 2026 17:33</td>
+                            </tr>
+                            <tr>
+                                <td><span class="reward-id-link" onclick="openRewardPage('1275')">#1275</span></td>
+                                <td><span style="color:#254B7A;font-weight:500">#71456</span></td>
+                                <td>سعد ح.</td>
+                                <td><span class="config-label-tag cash">Cash</span></td>
+                                <td style="font-weight:600">500 SAR</td>
+                                <td><span class="badge-status pending">⏳ بانتظار</span></td>
+                                <td>Apr 18, 2026 09:55</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: Single Reward Detail -->
+            <div class="screen" id="screen-reward">
+                <div class="back-link" onclick="showScreen('rewards')">← Back to Rewards</div>
+
+                <div class="reward-detail-header">
+                    <div>
+                        <div class="reward-id">Reward #1241</div>
+                    </div>
+                    <div>
+                        <span class="badge-status paid" style="font-size:13px;padding:5px 14px">💰 مدفوعة</span>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-header">
+                        <span class="card-title">Reward Info</span>
+                    </div>
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Order ID</span>
+                            <span class="info-value" style="color:#254B7A;font-weight:600">#67234</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Referrer</span>
+                            <span class="info-value" style="color:#254B7A;cursor:pointer" onclick="openUserPage()">عبدالرحمن المطيري</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Referrer Phone</span>
+                            <span class="info-value">0512••••89</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Referee</span>
+                            <span class="info-value">خالد ن.</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Referee Phone</span>
+                            <span class="info-value">0500••••58</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Referral Code</span>
+                            <span class="info-value" style="font-family:monospace;letter-spacing:1px">SYR-A1B2C</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Reward Type</span>
+                            <span class="info-value"><span class="config-label-tag cash">Cash</span></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Amount</span>
+                            <span class="info-value" style="color:#059669">500 SAR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Reward Log</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">📥</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Code Used — Order Created</div>
+                                <div class="timeline-time">Mar 28, 2026 09:14</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">💳</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Down Payment Received</div>
+                                <div class="timeline-time">Mar 28, 2026 09:22</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">✅</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Order Completed — Full Payment</div>
+                                <div class="timeline-time">Mar 30, 2026 14:35</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">🚗</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Car Delivered</div>
+                                <div class="timeline-time">Apr 1, 2026 11:08</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">📅</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">10-Day Return Window Expired — Status → Eligible</div>
+                                <div class="timeline-time">Apr 11, 2026 11:08</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">📨</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Customer Requested Payout</div>
+                                <div class="timeline-time">Apr 12, 2026 08:45</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">✅</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Approved by Finance</div>
+                                <div class="timeline-time">Apr 13, 2026 10:12</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot done">💰</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">Paid — Bank Transfer Completed</div>
+                                <div class="timeline-time">Apr 14, 2026 14:53</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: Settings -->
+            <div class="screen" id="screen-settings">
+                <div class="page-header">
+                    <div class="page-title">Reward Settings</div>
+                    <div class="page-subtitle">Configure reward amounts for referrers and referees</div>
+                </div>
+
+                <!-- Referee Rewards -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Referee Rewards (Discount for the buyer)</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-section">
+                            <div class="settings-section-title"><span class="config-label-tag cash">Cash</span> &nbsp;Cash Order Discounts</div>
+                            <div class="settings-section-desc">Discount applied to the referee's order when they use a referral code on a cash purchase.</div>
+                            <table class="config-table">
+                                <thead>
+                                    <tr>
+                                        <th>Car Condition</th>
+                                        <th>Discount Amount (SAR)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight:500">🚗 Used Cars</td>
+                                        <td><input class="config-input" value="500" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight:500">✨ New Cars</td>
+                                        <td><input class="config-input" value="250" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="config-divider"></div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title"><span class="config-label-tag bnpl">BNPL</span> &nbsp;Buy Now Pay Later Discounts</div>
+                            <div class="settings-section-desc">Discount applied when the referee completes a BNPL order (e.g. Tamara, Tabby).</div>
+                            <table class="config-table">
+                                <thead>
+                                    <tr>
+                                        <th>Car Condition</th>
+                                        <th>Discount Amount (SAR)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight:500">🚗 Used Cars</td>
+                                        <td><input class="config-input" value="300" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight:500">✨ New Cars</td>
+                                        <td><input class="config-input" value="150" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="config-divider"></div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title"><span class="config-label-tag finance">Finance</span> &nbsp;Bank Finance Discounts</div>
+                            <div class="settings-section-desc">Discount applied when the referee completes a bank finance order.</div>
+                            <table class="config-table">
+                                <thead>
+                                    <tr>
+                                        <th>Car Condition</th>
+                                        <th>Discount Amount (SAR)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight:500">🚗 Used Cars</td>
+                                        <td><input class="config-input" value="200" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight:500">✨ New Cars</td>
+                                        <td><input class="config-input" value="100" /> SAR</td>
+                                        <td><select class="config-select"><option>Active</option><option selected>Inactive</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Referrer Rewards -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Referrer Rewards (Payout to the referrer)</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-section">
+                            <div class="settings-section-title">Tiered Reward Structure</div>
+                            <div class="settings-section-desc">Configure how much the referrer earns per successful referral. Tiers are applied based on total completed referrals.</div>
+                            <table class="config-table" id="referrer-tiers">
+                                <thead>
+                                    <tr>
+                                        <th>Tier</th>
+                                        <th>Order Range</th>
+                                        <th>Reward per Order (SAR)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight:600; color:#254B7A">Tier 1</td>
+                                        <td>
+                                            Order <input class="config-input" value="1" style="width:50px;text-align:center" /> 
+                                            to <input class="config-input" value="2" style="width:50px;text-align:center" />
+                                        </td>
+                                        <td><input class="config-input" value="500" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight:600; color:#254B7A">Tier 2</td>
+                                        <td>
+                                            Order <input class="config-input" value="3" style="width:50px;text-align:center" /> 
+                                            onwards
+                                        </td>
+                                        <td><input class="config-input" value="100" /> SAR</td>
+                                        <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button class="add-tier-btn" onclick="addTierRow()">+ Add Tier</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- General Settings -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">General Settings</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div>
+                                <div style="font-size:12px; color:#6b7280; margin-bottom:6px">Reward Status</div>
+                                <select class="config-select" style="width:100%"><option selected>Active</option><option>Inactive</option></select>
+                            </div>
+                            <div>
+                                <div style="font-size:12px; color:#6b7280; margin-bottom:6px">Reward Code Expiry (Days)</div>
+                                <input class="config-input" value="2000" style="width:100%;text-align:left" />
+                            </div>
+                            <div>
+                                <div style="font-size:12px; color:#6b7280; margin-bottom:6px">Reward Link Expiry (Days)</div>
+                                <input class="config-input" value="1000" style="width:100%;text-align:left" />
+                            </div>
+                            <div>
+                                <div style="font-size:12px; color:#6b7280; margin-bottom:6px">Payout SLA Target (Hours)</div>
+                                <input class="config-input" value="48" style="width:100%;text-align:left" />
+                            </div>
+                        </div>
+                        <div class="save-row">
+                            <button class="btn-save" onclick="saveSettings()">Save Changes</button>
+                            <span class="save-msg" id="save-msg">✓ Settings saved successfully</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Prototype banner -->
+<div class="proto-banner">
+    <strong>MVP PROTOTYPE</strong> — Ta7akum Referral Program · Marketing View · Click sidebar sub-items to navigate
+</div>
+
+<script>
+    function showScreen(screen) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-' + screen).classList.add('active');
+
+        document.querySelectorAll('.sidebar-sub').forEach(s => s.classList.remove('active'));
+        document.getElementById('nav-' + screen).classList.add('active');
+
+        const userNav = document.getElementById('nav-user');
+        const rewardNav = document.getElementById('nav-reward');
+        userNav.style.display = (screen === 'user') ? 'block' : 'none';
+        rewardNav.style.display = (screen === 'reward') ? 'block' : 'none';
+
+        const names = { dashboard: 'Dashboard', rewards: 'Rewards', settings: 'Settings', user: 'User Detail', reward: 'Reward #1241' };
+        document.getElementById('breadcrumb-page').textContent = names[screen];
+    }
+
+    function openUserPage() {
+        showScreen('user');
+    }
+
+    function openRewardPage(id) {
+        showScreen('reward');
+    }
+
+    let tierCount = 2;
+    function addTierRow() {
+        tierCount++;
+        const tbody = document.querySelector('#referrer-tiers tbody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="font-weight:600; color:#254B7A">Tier ${tierCount}</td>
+            <td>Order <input class="config-input" value="" style="width:50px;text-align:center" placeholder="#" /> onwards</td>
+            <td><input class="config-input" value="" placeholder="0" /> SAR</td>
+            <td><select class="config-select"><option selected>Active</option><option>Inactive</option></select></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function saveSettings() {
+        const msg = document.getElementById('save-msg');
+        msg.style.display = 'inline';
+        setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    }
+
+    // Tab toggle
+    document.querySelectorAll('.tabs .tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            tab.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        });
+    });
+</script>
+
+</body>
+</html>
